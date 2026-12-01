@@ -59,6 +59,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { signUpEmailPassword } = useSignUpEmailPassword()
   const { signOut: nhostSignOut } = useSignOut()
 
+  // The Nhost SDK *rejects* (not resolves-with-error) on auth failures, with
+  // a value shaped like { session: null, error: {...} } — normalize both.
+  const toAuthResult = (e: unknown): AuthResult => {
+    const err = (e && typeof e === 'object' && 'error' in e ? (e as { error: unknown }).error : e) ?? e
+    return { error: errorMessage(err), needsEmailVerification: false }
+  }
+
   const signIn = async (email: string, password: string): Promise<AuthResult> => {
     // Always clear any stale session first, so a leftover login can never
     // trigger "already signed in" — we just sign in fresh with the new
@@ -68,18 +75,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore — even if the server is unreachable, local state clears */
     }
-    const res = await signInEmailPassword(email, password)
-    return {
-      error: res.error ? errorMessage(res.error) : null,
-      needsEmailVerification: !!res.needsEmailVerification,
+    try {
+      const res = await signInEmailPassword(email, password)
+      return {
+        error: res.error ? errorMessage(res.error) : null,
+        needsEmailVerification: !!res.needsEmailVerification,
+      }
+    } catch (e) {
+      return toAuthResult(e)
     }
   }
 
   const signUp = async (email: string, password: string): Promise<AuthResult> => {
-    const res = await signUpEmailPassword(email, password)
-    return {
-      error: res.error ? errorMessage(res.error) : null,
-      needsEmailVerification: !!res.needsEmailVerification,
+    try {
+      const res = await signUpEmailPassword(email, password)
+      return {
+        error: res.error ? errorMessage(res.error) : null,
+        needsEmailVerification: !!res.needsEmailVerification,
+      }
+    } catch (e) {
+      return toAuthResult(e)
     }
   }
 

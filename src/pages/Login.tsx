@@ -21,7 +21,12 @@ export default function Login() {
     setError(null)
     setInfo(null)
     const fn = mode === 'in' ? signIn : signUp
-    const res = await fn(email, password)
+    let res: { error: string | null; needsEmailVerification: boolean }
+    try {
+      res = await fn(email, password)
+    } catch (err) {
+      res = { error: err instanceof Error ? err.message : String(err), needsEmailVerification: false }
+    }
     setBusy(false)
     if (res.error) {
       setError(res.error)
