@@ -20,7 +20,6 @@ interface AuthState {
   signIn: (email: string, password: string) => Promise<AuthResult>
   signUp: (email: string, password: string) => Promise<AuthResult>
   signOut: () => Promise<void>
-  resumeSession: () => Promise<boolean>
 }
 
 const AuthContext = createContext<AuthState | undefined>(undefined)
@@ -61,45 +60,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { signOut: nhostSignOut } = useSignOut()
 
   const signIn = async (email: string, password: string): Promise<AuthResult> => {
-    let res = await signInEmailPassword(email, password)
-    if (res.error) {
-      const msg = errorMessage(res.error)
-      if (/already/i.test(msg)) {
-        // A session already exists (client- or server-side). Two recoveries:
-        // 1) if the stored refresh token is still valid, just resume it
-        try {
-          const refreshed = await nhost.auth.refreshSession()
-          if (!refreshed.error && refreshed.session) {
-            return { error: null, needsEmailVerification: false }
-          }
-        } catch {
-          /* try the next recovery */
-        }
-        // 2) clear the stale session, then sign in fresh (password is verified)
-        try {
-          await nhost.auth.signOut()
-        } catch {
-          /* ignore — local state may still clear */
-        }
-        res = await signInEmailPassword(email, password)
-        if (!res.error) return { error: null, needsEmailVerification: false }
-        return {
-          error: errorMessage(res.error),
-          needsEmailVerification: !!res.needsEmailVerification,
-        }
-      }
-      return { error: msg, needsEmailVerification: !!res.needsEmailVerification }
-    }
-    return { error: null, needsEmailVerification: !!res.needsEmailVerification }
-  }
-
-  /** Resume an existing valid session without a password (login page recovery). */
-  const resumeSession = async (): Promise<boolean> => {
+    // Always clear any stale session first, so a leftover login can never
+    // trigger "already signed in" — we just sign in fresh with the new
+    // credentials (which are verified against the server as usual).
     try {
-      const refreshed = await nhost.auth.refreshSession()
-      return !refreshed.error && !!refreshed.session
+      await nhost.auth.signOut()
     } catch {
-      return false
+      /* ignore — even if the server is unreachable, local state clears */
+    }
+    const res = await signInEmailPassword(email, password)
+    return {
+      error: res.error ? errorMessage(res.error) : null,
+      needsEmailVerification: !!res.needsEmailVerification,
     }
   }
 
@@ -126,7 +98,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         signOut,
-        resumeSession,
       }}
     >
       {children}

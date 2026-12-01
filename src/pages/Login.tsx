@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import crest from '../assets/crest.png'
 
 export default function Login() {
-  const { signIn, signUp, isAuthenticated, resumeSession } = useAuth()
+  const { signIn, signUp, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -14,16 +14,6 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
 
   if (isAuthenticated) return <Navigate to="/" replace />
-
-  const alreadySignedIn = !!error && /already/i.test(error)
-
-  const continueSignedIn = async () => {
-    setBusy(true)
-    const ok = await resumeSession()
-    setBusy(false)
-    if (ok) navigate('/')
-    else setError('Could not restore the existing session — try signing in again.')
-  }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -83,16 +73,6 @@ export default function Login() {
             >
               {busy ? '…' : mode === 'in' ? 'Sign in' : 'Create account'}
             </button>
-            {alreadySignedIn && (
-              <button
-                type="button"
-                onClick={continueSignedIn}
-                disabled={busy}
-                className="rounded-lg border border-gold/50 py-2 text-sm font-medium text-gold-strong hover:bg-gold/10 disabled:opacity-50"
-              >
-                You're already signed in — continue →
-              </button>
-            )}
           </form>
           <p className="mt-4 text-center text-sm text-cream/50">
             {mode === 'in' ? "Don't have an account? " : 'Already have an account? '}
