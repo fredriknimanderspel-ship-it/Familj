@@ -1,37 +1,44 @@
 import { createNhostClient } from '@nhost/nhost-js'
 
-// Nhost Cloud project URLs. Two ways to configure (in .env / build env):
+// Nhost project URL configuration.
 //
-//   A) VITE_NHOST_BACKEND_URL — full base URL including /v1, e.g. the Stormkit
-//      proxy on your own domain:  https://nimander.se/v1
-//      (this is what the production build on Stormkit uses)
+// This project (subdomain dbugtcbbuhghnrntct, region eu-north-1) lives on the
+// legacy per-service host scheme on nhost.run:
+//   auth:      https://<sub>.auth.<region>.nhost.run/v1
+//   graphql:   https://<sub>.hasura.<region>.nhost.run/v1/graphql
+//   storage:   https://<sub>.storage.<region>.nhost.run/v1
+//   functions: https://<sub>.functions.<region>.nhost.run/v1
+//   console:   https://<sub>.hasura.<region>.nhost.run/console
+// (Verified: auth /v1/healthz -> 200, graphql /v1/graphql -> query_root.)
 //
-//   B) Nhost Cloud project: VITE_NHOST_SUBDOMAIN + VITE_NHOST_REGION, and
-//      optionally VITE_NHOST_DOMAIN (default "nhost.app" — nhost.run is dead).
-//      URLs are path-based on a single host: https://<sub>.<region>.<domain>/v1/...
-//
-// NOTE: @nhost/nhost-js@3 still hardcodes `nhost.run` internally for the
-// subdomain+region form, so we always pass explicit service URLs.
+// Config (in .env / Stormkit build env):
+//   VITE_NHOST_SUBDOMAIN + VITE_NHOST_REGION  (required for cloud, per-service)
+//   VITE_NHOST_DOMAIN   (optional, default "nhost.run")
+//   VITE_NHOST_BACKEND_URL (optional override: full base URL incl. /v1, e.g. a
+//     self-hosted Nhost or a reverse proxy on your own domain — path-based)
 
 const backendUrlEnv = (import.meta.env.VITE_NHOST_BACKEND_URL as string | undefined)?.replace(/\/+$/, '')
 const subdomain = import.meta.env.VITE_NHOST_SUBDOMAIN as string | undefined
 const region = import.meta.env.VITE_NHOST_REGION as string | undefined
-const domain = (import.meta.env.VITE_NHOST_DOMAIN as string | undefined) || 'nhost.app'
+const domain = (import.meta.env.VITE_NHOST_DOMAIN as string | undefined) || 'nhost.run'
 
-let base = backendUrlEnv
-if (!base) {
-  if (!subdomain || !region) {
-    throw new Error(
-      'Missing Nhost config. Set VITE_NHOST_BACKEND_URL (e.g. https://nimander.se/v1) ' +
-        'or VITE_NHOST_SUBDOMAIN + VITE_NHOST_REGION (Nhost Cloud).',
-    )
-  }
-  base = `https://${subdomain}.${region}.${domain}/v1`
+if (!backendUrlEnv && (!subdomain || !region)) {
+  throw new Error(
+    'Missing Nhost config. Set VITE_NHOST_SUBDOMAIN + VITE_NHOST_REGION ' +
+      '(Nhost Cloud) or VITE_NHOST_BACKEND_URL (self-hosted / proxy).',
+  )
 }
 
-export const nhost = createNhostClient({
-  authUrl: `${base}/auth`,
-  graphqlUrl: `${base}/graphql`,
-  storageUrl: `${base}/storage`,
-  functionsUrl: `${base}/functions`,
-})
+export const nhost = backendUrlEnv
+  ? createNhostClient({
+      authUrl: `${backendUrlEnv}/auth`,
+      graphqlUrl: `${backendUrlEnv}/graphql`,
+      storageUrl: `${backendUrlEnv}/storage`,
+      functionsUrl: `${backendUrlEnv}/functions`,
+    })
+  : createNhostClient({
+      authUrl: `https://${subdomain}.auth.${region}.${domain}/v1`,
+      graphqlUrl: `https://${subdomain}.hasura.${region}.${domain}/v1/graphql`,
+      storageUrl: `https://${subdomain}.storage.${region}.${domain}/v1`,
+      functionsUrl: `https://${subdomain}.functions.${region}.${domain}/v1`,
+    })
