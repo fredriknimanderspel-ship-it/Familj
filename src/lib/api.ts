@@ -1,5 +1,5 @@
 import { nhost } from './nhost'
-import type { EventCategory, GiftStatus } from './types'
+import type { EventCategory, GiftStatus, SecretItem } from './types'
 import type { Holiday } from './swedishHolidays'
 
 export interface EventInput {
@@ -25,6 +25,13 @@ export interface PersonInput {
 }
 
 export interface GiftInput {
+  title: string
+  link: string
+  price: number
+  notes: string
+}
+
+export interface SecretInput {
   title: string
   link: string
   price: number
@@ -195,6 +202,69 @@ export const updateGiftStatus = (id: string, status: GiftStatus) =>
 
 export const deleteGift = (id: string) =>
   mutate(`mutation DeleteGift($id: uuid!) { delete_gifts_by_pk(id: $id) { id } }`, { id })
+
+// ── Shopping list ────────────────────────────────────────────────
+
+export const addShoppingItem = (item: string, amount: string) =>
+  mutate(
+    `mutation InsertShoppingItem($object: shopping_items_insert_input!) {
+      insert_shopping_items_one(object: $object) { id }
+    }`,
+    { object: { item, amount, bought: false } },
+  )
+
+export const toggleShoppingItem = (id: string, bought: boolean) =>
+  mutate(
+    `mutation UpdateShoppingItem($id: uuid!, $bought: Boolean!) {
+      update_shopping_items_by_pk(pk_columns: { id: $id }, _set: { bought: $bought }) { id }
+    }`,
+    { id, bought },
+  )
+
+export const deleteShoppingItem = (id: string) =>
+  mutate(`mutation DeleteShoppingItem($id: uuid!) { delete_shopping_items_by_pk(id: $id) { id } }`, { id })
+
+export const clearBoughtShoppingItems = (ids: string[]) =>
+  mutate(
+    `mutation DeleteBought($ids: [uuid!]!) {
+      delete_shopping_items(where: { id: { _in: $ids } }) { affected_rows }
+    }`,
+    { ids },
+  )
+
+// ── Secret list (private per user) ───────────────────────────────
+
+export const addSecretItem = (personId: string | null, d: SecretInput) =>
+  mutate(
+    `mutation InsertSecretItem($object: secret_items_insert_input!) {
+      insert_secret_items_one(object: $object) { id }
+    }`,
+    {
+      object: {
+        person_id: personId,
+        title: d.title,
+        link: d.link,
+        price: d.price,
+        notes: d.notes,
+        status: 'idea',
+        currency: 'NOK',
+      },
+    },
+  )
+
+export const updateSecretStatus = (id: string, status: SecretItem['status']) =>
+  mutate(
+    `mutation UpdateSecretStatus($id: uuid!, $status: String!) {
+      update_secret_items_by_pk(pk_columns: { id: $id }, _set: { status: $status }) { id }
+    }`,
+    { id, status },
+  )
+
+export const deleteSecretItem = (id: string) =>
+  mutate(
+    `mutation DeleteSecretItem($id: uuid!) { delete_secret_items_by_pk(id: $id) { id } }`,
+    { id },
+  )
 
 export const setGiftBudget = (personId: string, year: number, amount: number, existingId: string | null) =>
   existingId

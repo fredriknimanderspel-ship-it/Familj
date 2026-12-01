@@ -3,9 +3,10 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Gift as GiftIcon,
   Plus,
+  Snowflake,
   Trash2,
+  TreePine,
   X,
 } from 'lucide-react'
 import { useGifts, usePeople } from '../lib/hooks'
@@ -21,9 +22,9 @@ import { GIFT_STATUSES, type Gift, type GiftStatus } from '../lib/types'
 
 const STATUS_STYLES: Record<GiftStatus, string> = {
   idea: 'bg-panel2 text-cream/70',
-  ordered: 'bg-sky-100 text-sky-700',
-  bought: 'bg-amber-100 text-amber-700',
-  wrapped: 'bg-green-100 text-green-700',
+  ordered: 'bg-sky-500/15 text-sky-300',
+  bought: 'bg-amber-500/15 text-amber-300',
+  wrapped: 'bg-pine-500/20 text-pine-500',
 }
 
 export default function Gifts() {
@@ -73,15 +74,18 @@ export default function Gifts() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-cream">
-            <GiftIcon className="text-xmas-500" size={26} /> Christmas gifts {year}
-          </h1>
+      <div className="mb-6 overflow-hidden rounded-2xl border border-xmas-500/40 bg-gradient-to-r from-xmas-600/25 via-panel to-pine-600/25 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div>
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-cream">
+              <TreePine className="text-pine-500" size={26} />
+              <span aria-hidden>🎄</span> Christmas gifts {year}
+              <Snowflake className="text-cream/40" size={18} />
+            </h1>
           <p className="mt-1 text-sm text-cream/60">
             {days === 0
               ? '🎄 It\'s Christmas Eve — Merry Christmas!'
-              : `${days} day${days === 1 ? '' : 's'} until Christmas Eve`}
+              : `❄️ ${days} day${days === 1 ? '' : 's'} until Christmas Eve`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -98,6 +102,10 @@ export default function Gifts() {
           >
             <ChevronRight size={18} />
           </button>
+          </div>
+        </div>
+        <div className="select-none border-t border-xmas-500/20 px-5 py-1.5 text-center text-xs tracking-[0.6em] text-cream/25">
+          ❄ ❄ ❄ ❄ ❄ ❄ ❄
         </div>
       </div>
 
@@ -120,9 +128,12 @@ export default function Gifts() {
           return (
             <div key={p.id} className="rounded-2xl border border-gold/25 bg-panel p-5 shadow-sm">
               <div className="mb-3 flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-semibold text-cream">{p.name}</h2>
-                  {p.relation && <p className="text-xs text-cream/60">{p.relation}</p>}
+                <div className="flex items-center gap-2">
+                  <TreePine className="shrink-0 text-xmas-500" size={18} />
+                  <div>
+                    <h2 className="text-lg font-semibold text-cream">{p.name}</h2>
+                    {p.relation && <p className="text-xs text-cream/60">{p.relation}</p>}
+                  </div>
                 </div>
                 <label className="flex items-center gap-1 text-xs font-medium text-cream/60">
                   Budget
@@ -315,10 +326,10 @@ function GiftForm({
   return (
     <form
       onSubmit={submit}
-      className="mt-3 flex flex-col gap-2 rounded-xl border border-gold/40 bg-gold/10 p-3"
+      className="mt-3 flex flex-col gap-2 rounded-xl border border-xmas-500/40 bg-xmas-600/10 p-3"
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-gold-strong">New gift</span>
+        <span className="text-xs font-semibold text-gold-strong">🎁 New gift</span>
         <button type="button" onClick={onCancel} className="text-cream/50 hover:text-cream/70">
           <X size={15} />
         </button>

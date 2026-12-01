@@ -7,6 +7,9 @@ import CalendarPage from './pages/CalendarPage'
 import EventsPage from './pages/Events'
 import Birthdays from './pages/Birthdays'
 import Gifts from './pages/Gifts'
+import ShoppingPage from './pages/Shopping'
+import SecretPage from './pages/Secret'
+import SecretGate from './components/SecretGate'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, loading } = useAuth()
@@ -39,6 +42,15 @@ export default function App() {
             <Route path="/events" element={<EventsPage />} />
             <Route path="/birthdays" element={<Birthdays />} />
             <Route path="/gifts" element={<Gifts />} />
+            <Route path="/shopping" element={<ShoppingPage />} />
+            <Route
+              path="/secret"
+              element={
+                <SecretGate>
+                  <SecretPage />
+                </SecretGate>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

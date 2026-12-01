@@ -1,5 +1,5 @@
 import { useLiveQuery } from './useLiveQuery'
-import type { FamilyEvent, Gift, GiftBudget, Person } from './types'
+import type { FamilyEvent, Gift, GiftBudget, Person, SecretItem, ShoppingItem } from './types'
 
 const EVENTS_SUB = `
 subscription EventsSub {
@@ -57,6 +57,45 @@ subscription GiftsSub($year: Int!) {
     amount
   }
 }`
+
+const SHOPPING_SUB = `
+subscription ShoppingSub {
+  shopping_items(order_by: { created_at: asc }) {
+    id
+    user_id
+    item
+    amount
+    bought
+    created_at
+  }
+}`
+
+export function useShopping() {
+  const { data, loading } = useLiveQuery<{ shopping_items: ShoppingItem[] }>(SHOPPING_SUB)
+  return { items: data?.shopping_items ?? [], loading }
+}
+
+const SECRET_SUB = `
+subscription SecretSub {
+  secret_items(order_by: { created_at: asc }) {
+    id
+    user_id
+    person_id
+    title
+    link
+    price
+    currency
+    status
+    notes
+    created_at
+  }
+}`
+
+/** Private per-user secret list (row-level security keeps it per-owner). */
+export function useSecret() {
+  const { data, loading } = useLiveQuery<{ secret_items: SecretItem[] }>(SECRET_SUB)
+  return { items: data?.secret_items ?? [], loading }
+}
 
 /** Shared events, live-synced between both partners. */
 export function useEvents() {

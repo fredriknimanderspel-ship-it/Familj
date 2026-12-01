@@ -5,7 +5,9 @@ import {
   Cake,
   Gift,
   Home,
+  Lock,
   LogOut,
+  ShoppingCart,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import crest from '../assets/crest.png'
@@ -16,6 +18,8 @@ const NAV = [
   { to: '/events', label: 'Events', icon: CalendarClock },
   { to: '/birthdays', label: 'Birthdays', icon: Cake },
   { to: '/gifts', label: 'Gifts', icon: Gift },
+  { to: '/shopping', label: 'Shopping', icon: ShoppingCart },
+  { to: '/secret', label: 'Secret', icon: Lock },
 ]
 
 export default function Layout() {

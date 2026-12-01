@@ -30,6 +30,15 @@ export interface Person {
 
 export type GiftStatus = 'idea' | 'ordered' | 'bought' | 'wrapped'
 
+export interface ShoppingItem {
+  id: string
+  user_id: string | null
+  item: string
+  amount: string
+  bought: boolean
+  created_at: string
+}
+
 export interface Gift {
   id: string
   user_id: string | null
@@ -49,6 +58,20 @@ export interface GiftBudget {
   person_id: string
   year: number
   amount: number
+}
+
+/** Private per-user list (secret_items) — only visible to its owner. */
+export interface SecretItem {
+  id: string
+  user_id: string | null
+  person_id: string | null
+  title: string
+  link: string
+  price: number
+  currency: string
+  status: GiftStatus
+  notes: string
+  created_at: string
 }
 
 export const EVENT_CATEGORIES: { value: EventCategory; label: string; color: string }[] = [

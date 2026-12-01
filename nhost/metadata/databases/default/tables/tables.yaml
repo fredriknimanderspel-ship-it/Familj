@@ -3,6 +3,10 @@
 # Semantics: any signed-in user (role "user", Nhost's default role) has full
 # access to all rows — it's a shared family space. On insert, user_id is set
 # automatically from the JWT claim x-hasura-user-id.
+#
+# EXCEPTION: secret_items is PRIVATE per user — its select/update/delete
+# row filter is user_id = x-hasura-user-id, so each user only ever sees
+# their own secret list.
 
 - table:
     name: events
@@ -94,6 +98,64 @@
     - role: user
       permission:
         filter: {}
+
+- table:
+    name: shopping_items
+    schema: public
+  insert_permissions:
+    - role: user
+      permission:
+        check: {}
+        set:
+          user_id: x-hasura-user-id
+  select_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  update_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  delete_permissions:
+    - role: user
+      permission:
+        filter: {}
+
+- table:
+    name: secret_items
+    schema: public
+  object_relationships:
+    - name: person
+      using:
+        foreign_key_constraint_on: person_id
+  insert_permissions:
+    - role: user
+      permission:
+        check: {}
+        set:
+          user_id: x-hasura-user-id
+  select_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter:
+          user_id:
+            _eq: x-hasura-user-id
+  update_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter:
+          user_id:
+            _eq: x-hasura-user-id
+  delete_permissions:
+    - role: user
+      permission:
+        filter:
+          user_id:
+            _eq: x-hasura-user-id
 
 - table:
     name: gift_budgets
