@@ -33,22 +33,26 @@ git push -u origin main
    VITE_NHOST_BACKEND_URL=https://nimander.se/v1
    ```
 
-## 3. Redirects (environment → Redirects) — in this order
+## 3. Redirects — UI: App → Environments → Production → Config → **Redirects** section
 
-```json
-{
-  "redirects": [
-    { "from": "/v1/*", "to": "https://dbugtcbbuhghnrntct.eu-central-1.nhost.app/v1/$1", "status": 200 },
-    { "from": "/*", "to": "/index.html", "status": 200 }
-  ]
-}
-```
+Add these two rules **in this order** (there's also a "Redirects Playground" there to test):
 
-- `/v1/*` first: proxies auth/graphql/storage to Nhost Cloud.
+| from | to | status |
+|---|---|---|
+| `/v1/*` | `https://dbugtcbbuhghnrntct.eu-central-1.nhost.app/v1/$1` | 200 |
+| `/*` | `/index.html` | 200 |
+
+- `/v1/*` first: proxies auth/graphql/storage to Nhost Cloud (status 200 = proxy).
 - `/*` → `/index.html`: SPA fallback so `/calendar`, `/gifts`… survive a refresh.
 
-(API alternative: `POST https://api.stormkit.io/v1/redirects` with the JSON above as
-`{"redirects": [...]}` and your API key.)
+**API alternative** (if the UI section isn't visible): generate an environment API key
+at App → Environment → Config → Other → **API Keys**, then:
+
+```bash
+curl -X POST "https://api.stormkit.io/v1/redirects?appId=<APP_ID>&envId=<ENV_ID>" -H "Authorization: <ENV_API_KEY>" -H "Content-Type: application/json" -d "{\"redirects\":[{\"from\":\"/v1/*\",\"to\":\"https://dbugtcbbuhghnrntct.eu-central-1.nhost.app/v1/$1\",\"status\":200},{\"from\":\"/*\",\"to\":\"/index.html\",\"status\":200}]}"
+```
+
+Verify with `GET /v1/redirects?appId=...&envId=...` — it should list both rules.
 
 ## 4. Attach nimander.se
 
