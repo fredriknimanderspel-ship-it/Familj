@@ -221,13 +221,21 @@ export const toggleShoppingItem = (id: string, bought: boolean) =>
     { id, bought },
   )
 
+export const toggleShoppingPin = (id: string, pinned: boolean) =>
+  mutate(
+    `mutation PinShoppingItem($id: uuid!, $pinned: Boolean!) {
+      update_shopping_items_by_pk(pk_columns: { id: $id }, _set: { pinned: $pinned }) { id }
+    }`,
+    { id, pinned },
+  )
+
 export const deleteShoppingItem = (id: string) =>
   mutate(`mutation DeleteShoppingItem($id: uuid!) { delete_shopping_items_by_pk(id: $id) { id } }`, { id })
 
 export const clearBoughtShoppingItems = (ids: string[]) =>
   mutate(
     `mutation DeleteBought($ids: [uuid!]!) {
-      delete_shopping_items(where: { id: { _in: $ids } }) { affected_rows }
+      delete_shopping_items(where: { id: { _in: $ids }, pinned: { _eq: false } }) { affected_rows }
     }`,
     { ids },
   )

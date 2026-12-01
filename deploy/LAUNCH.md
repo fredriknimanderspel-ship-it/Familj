@@ -36,6 +36,7 @@ do this step from **home Wi-Fi or a phone hotspot**.
    - `nhost/migrations/default/20260102000000_events_v2/up.sql` (events v2: gift, member_ids, responsible, recurrence, parent_id, occurrence_date)
    - `nhost/migrations/default/20260103000000_shopping/up.sql` (shopping_items)
    - `nhost/migrations/default/20260104000000_secret/up.sql` (secret_items)
+   - `nhost/migrations/default/20260105000000_shopping_pinned/up.sql` (shopping_items.pinned)
 4. **DATA** tab → `public` schema → click **Track all** (tracks all 6 tables;
    relationships `gifts.person`, `gift_budgets.person`, `secret_items.person`, `people.gifts` appear automatically).
 5. For **each** table → **Permissions** tab → role `user`:

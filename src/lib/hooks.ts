@@ -66,6 +66,7 @@ subscription ShoppingSub {
     item
     amount
     bought
+    pinned
     created_at
   }
 }`

@@ -36,6 +36,7 @@ export interface ShoppingItem {
   item: string
   amount: string
   bought: boolean
+  pinned: boolean
   created_at: string
 }
 
