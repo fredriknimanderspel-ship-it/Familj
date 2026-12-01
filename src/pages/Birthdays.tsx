@@ -34,8 +34,8 @@ export default function Birthdays() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Birthdays</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-cream">Birthdays</h1>
+          <p className="mt-1 text-sm text-cream/60">
             Birthdays show up automatically on the calendar every year.
           </p>
         </div>
@@ -44,13 +44,13 @@ export default function Birthdays() {
             setEditing(null)
             setModalOpen(true)
           }}
-          className="flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+          className="flex items-center gap-1 rounded-lg btn-primary px-3 py-2 text-sm font-semibold"
         >
           <Plus size={16} /> Add person
         </button>
       </div>
 
-      {loading && <p className="text-sm text-slate-400">Loading…</p>}
+      {loading && <p className="text-sm text-cream/50">Loading…</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sorted.map((p) => {
@@ -60,7 +60,7 @@ export default function Birthdays() {
           return (
             <div
               key={p.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-gold/25 bg-panel p-5 shadow-sm"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -68,9 +68,9 @@ export default function Birthdays() {
                     <Cake size={20} />
                   </div>
                   <div>
-                    <div className="font-semibold text-slate-900">{p.name}</div>
+                    <div className="font-semibold text-cream">{p.name}</div>
                     {p.relation && (
-                      <div className="text-xs text-slate-500">{p.relation}</div>
+                      <div className="text-xs text-cream/60">{p.relation}</div>
                     )}
                   </div>
                 </div>
@@ -80,24 +80,24 @@ export default function Birthdays() {
                       setEditing(p)
                       setModalOpen(true)
                     }}
-                    className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                    className="rounded-md p-1.5 text-cream/50 hover:bg-panel2 hover:text-cream/70"
                   >
                     <Pencil size={15} />
                   </button>
                   <button
                     onClick={() => remove(p.id)}
-                    className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    className="rounded-md p-1.5 text-cream/50 hover:bg-red-50 hover:text-red-600"
                   >
                     <Trash2 size={15} />
                   </button>
                 </div>
               </div>
-              <div className="mt-4 text-sm text-slate-600">
+              <div className="mt-4 text-sm text-cream/70">
                 Born {format(parseISO(p.birth_date), 'd MMMM yyyy')}
               </div>
-              <div className="mt-3 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
-                <span className="text-sm text-slate-600">
-                  Turns <strong className="text-slate-900">{age}</strong> on{' '}
+              <div className="mt-3 flex items-center justify-between rounded-lg bg-ink px-3 py-2">
+                <span className="text-sm text-cream/70">
+                  Turns <strong className="text-cream">{age}</strong> on{' '}
                   {format(next, 'd MMM')}
                 </span>
                 <span
@@ -106,18 +106,18 @@ export default function Birthdays() {
                       ? 'bg-pink-600 text-white'
                       : days <= 7
                         ? 'bg-pink-100 text-pink-700'
-                        : 'bg-slate-200 text-slate-600'
+                        : 'bg-panel2 text-cream/70'
                   }`}
                 >
                   {days === 0 ? 'Today! 🎉' : `${days} days`}
                 </span>
               </div>
-              {p.notes && <p className="mt-3 text-xs text-slate-400">{p.notes}</p>}
+              {p.notes && <p className="mt-3 text-xs text-cream/50">{p.notes}</p>}
             </div>
           )
         })}
         {!loading && people.length === 0 && (
-          <div className="col-span-full rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400">
+          <div className="col-span-full rounded-2xl border border-dashed border-gold/40 p-10 text-center text-cream/50">
             No people yet — add your family members to start tracking birthdays.
           </div>
         )}
@@ -166,14 +166,14 @@ function PersonModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl bg-panel p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-cream">
             {person ? 'Edit person' : 'Add person'}
           </h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+          <button onClick={onClose} className="text-cream/50 hover:text-cream/70">
             <X size={20} />
           </button>
         </div>
@@ -183,35 +183,35 @@ function PersonModal({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Name"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+            className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
-          <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">
+          <label className="flex flex-col gap-1 text-xs font-medium text-cream/60">
             Birth date
             <input
               type="date"
               required
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500"
+              className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold"
             />
           </label>
           <input
             value={relation}
             onChange={(e) => setRelation(e.target.value)}
             placeholder="Relation (e.g. daughter, grandma)"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+            className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Notes (gift ideas, allergies…)"
             rows={2}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+            className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
           <button
             type="submit"
             disabled={busy}
-            className="mt-2 rounded-lg bg-brand-600 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+            className="mt-2 rounded-lg btn-primary py-2 text-sm font-semibold disabled:opacity-50"
           >
             {person ? 'Save changes' : 'Add person'}
           </button>

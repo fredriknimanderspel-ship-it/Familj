@@ -20,7 +20,7 @@ import { christmasYear, daysUntilChristmas } from '../lib/dates'
 import { GIFT_STATUSES, type Gift, type GiftStatus } from '../lib/types'
 
 const STATUS_STYLES: Record<GiftStatus, string> = {
-  idea: 'bg-slate-100 text-slate-600',
+  idea: 'bg-panel2 text-cream/70',
   ordered: 'bg-sky-100 text-sky-700',
   bought: 'bg-amber-100 text-amber-700',
   wrapped: 'bg-green-100 text-green-700',
@@ -75,10 +75,10 @@ export default function Gifts() {
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-cream">
             <GiftIcon className="text-xmas-500" size={26} /> Christmas gifts {year}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-cream/60">
             {days === 0
               ? '🎄 It\'s Christmas Eve — Merry Christmas!'
               : `${days} day${days === 1 ? '' : 's'} until Christmas Eve`}
@@ -87,14 +87,14 @@ export default function Gifts() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setYear(year - 1)}
-            className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-white"
+            className="rounded-lg border border-gold/40 p-2 text-cream/70 hover:bg-panel2"
           >
             <ChevronLeft size={18} />
           </button>
-          <span className="min-w-16 text-center font-semibold text-slate-900">{year}</span>
+          <span className="min-w-16 text-center font-semibold text-cream">{year}</span>
           <button
             onClick={() => setYear(year + 1)}
-            className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-white"
+            className="rounded-lg border border-gold/40 p-2 text-cream/70 hover:bg-panel2"
           >
             <ChevronRight size={18} />
           </button>
@@ -108,7 +108,7 @@ export default function Gifts() {
         <SummaryCard label="Gifts wrapped" value={`${wrappedCount} / ${gifts.length}`} />
       </div>
 
-      {loading && <p className="text-sm text-slate-400">Loading gifts…</p>}
+      {loading && <p className="text-sm text-cream/50">Loading gifts…</p>}
 
       {/* Per-person cards */}
       <div className="grid gap-6 lg:grid-cols-2">
@@ -118,13 +118,13 @@ export default function Gifts() {
           const budget = budgetFor(p.id)
           const pct = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0
           return (
-            <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div key={p.id} className="rounded-2xl border border-gold/25 bg-panel p-5 shadow-sm">
               <div className="mb-3 flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">{p.name}</h2>
-                  {p.relation && <p className="text-xs text-slate-500">{p.relation}</p>}
+                  <h2 className="text-lg font-semibold text-cream">{p.name}</h2>
+                  {p.relation && <p className="text-xs text-cream/60">{p.relation}</p>}
                 </div>
-                <label className="flex items-center gap-1 text-xs font-medium text-slate-500">
+                <label className="flex items-center gap-1 text-xs font-medium text-cream/60">
                   Budget
                   <input
                     type="number"
@@ -135,7 +135,7 @@ export default function Gifts() {
                       const v = Number(e.target.value || 0)
                       if (v !== budget) setBudget(p.id, v)
                     }}
-                    className="w-20 rounded-lg border border-slate-300 px-2 py-1 text-right text-sm outline-none focus:border-brand-500"
+                    className="w-20 rounded-lg border border-gold/40 px-2 py-1 text-right text-sm outline-none focus:border-gold"
                   />
                   <span>NOK</span>
                 </label>
@@ -143,13 +143,13 @@ export default function Gifts() {
 
               {budget > 0 && (
                 <div className="mb-3">
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 overflow-hidden rounded-full bg-panel2">
                     <div
-                      className={`h-full rounded-full ${pct >= 100 ? 'bg-xmas-500' : 'bg-brand-500'}`}
+                      className={`h-full rounded-full ${pct >= 100 ? 'bg-xmas-500' : 'bg-gold/100'}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-cream/60">
                     {spent.toFixed(0)} of {budget.toFixed(0)} NOK planned
                   </p>
                 </div>
@@ -159,11 +159,11 @@ export default function Gifts() {
                 {list.map((g) => (
                   <div
                     key={g.id}
-                    className="flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2"
+                    className="flex items-center gap-2 rounded-lg border border-gold/15 bg-ink px-3 py-2"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium text-slate-800">
+                        <span className="truncate text-sm font-medium text-cream">
                           {g.title}
                         </span>
                         {g.link && (
@@ -171,14 +171,14 @@ export default function Gifts() {
                             href={g.link}
                             target="_blank"
                             rel="noreferrer"
-                            className="shrink-0 text-slate-400 hover:text-brand-600"
+                            className="shrink-0 text-cream/50 hover:text-gold"
                             title={g.link}
                           >
                             <ExternalLink size={13} />
                           </a>
                         )}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-cream/60">
                         {Number(g.price || 0) > 0 && `${g.price} ${g.currency}`}
                         {g.notes && ` · ${g.notes}`}
                       </div>
@@ -196,7 +196,7 @@ export default function Gifts() {
                     </select>
                     <button
                       onClick={() => handleDeleteGift(g.id)}
-                      className="rounded-md p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      className="rounded-md p-1 text-cream/50 hover:bg-red-50 hover:text-red-600"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -212,7 +212,7 @@ export default function Gifts() {
               ) : (
                 <button
                   onClick={() => setAddingFor(p.id)}
-                  className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 py-2 text-sm font-medium text-slate-500 hover:border-brand-400 hover:text-brand-600"
+                  className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-gold/40 py-2 text-sm font-medium text-cream/60 hover:border-gold hover:text-gold"
                 >
                   <Plus size={15} /> Add gift
                 </button>
@@ -222,24 +222,24 @@ export default function Gifts() {
         })}
 
         {/* Unassigned gifts */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="mb-3 text-lg font-semibold text-slate-900">Other / unassigned</h2>
+        <div className="rounded-2xl border border-gold/25 bg-panel p-5 shadow-sm">
+          <h2 className="mb-3 text-lg font-semibold text-cream">Other / unassigned</h2>
           <div className="flex flex-col gap-2">
             {giftsFor(null).map((g) => (
               <div
                 key={g.id}
-                className="flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2"
+                className="flex items-center gap-2 rounded-lg border border-gold/15 bg-ink px-3 py-2"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="truncate text-sm font-medium text-slate-800">{g.title}</span>
+                    <span className="truncate text-sm font-medium text-cream">{g.title}</span>
                     {g.link && (
-                      <a href={g.link} target="_blank" rel="noreferrer" className="text-slate-400 hover:text-brand-600">
+                      <a href={g.link} target="_blank" rel="noreferrer" className="text-cream/50 hover:text-gold">
                         <ExternalLink size={13} />
                       </a>
                     )}
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-cream/60">
                     {Number(g.price || 0) > 0 && `${g.price} ${g.currency}`}
                   </div>
                 </div>
@@ -256,7 +256,7 @@ export default function Gifts() {
                 </select>
                 <button
                   onClick={() => handleDeleteGift(g.id)}
-                  className="rounded-md p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                  className="rounded-md p-1 text-cream/50 hover:bg-red-50 hover:text-red-600"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -268,7 +268,7 @@ export default function Gifts() {
           ) : (
             <button
               onClick={() => setAddingFor('other')}
-              className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 py-2 text-sm font-medium text-slate-500 hover:border-brand-400 hover:text-brand-600"
+              className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-gold/40 py-2 text-sm font-medium text-cream/60 hover:border-gold hover:text-gold"
             >
               <Plus size={15} /> Add gift
             </button>
@@ -287,9 +287,9 @@ export default function Gifts() {
 
 function SummaryCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</div>
-      <div className="mt-1 text-xl font-bold text-slate-900">{value}</div>
+    <div className="rounded-2xl border border-gold/25 bg-panel p-4 shadow-sm">
+      <div className="text-xs font-medium uppercase tracking-wide text-cream/50">{label}</div>
+      <div className="mt-1 text-xl font-bold text-cream">{value}</div>
     </div>
   )
 }
@@ -315,11 +315,11 @@ function GiftForm({
   return (
     <form
       onSubmit={submit}
-      className="mt-3 flex flex-col gap-2 rounded-xl border border-brand-200 bg-brand-50/50 p-3"
+      className="mt-3 flex flex-col gap-2 rounded-xl border border-gold/40 bg-gold/10 p-3"
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-brand-700">New gift</span>
-        <button type="button" onClick={onCancel} className="text-slate-400 hover:text-slate-600">
+        <span className="text-xs font-semibold text-gold-strong">New gift</span>
+        <button type="button" onClick={onCancel} className="text-cream/50 hover:text-cream/70">
           <X size={15} />
         </button>
       </div>
@@ -328,14 +328,14 @@ function GiftForm({
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Gift idea"
-        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-brand-500"
+        className="rounded-lg border border-gold/40 px-3 py-1.5 text-sm outline-none focus:border-gold"
       />
       <div className="grid grid-cols-2 gap-2">
         <input
           value={link}
           onChange={(e) => setLink(e.target.value)}
           placeholder="Link (https://…)"
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-brand-500"
+          className="rounded-lg border border-gold/40 px-3 py-1.5 text-sm outline-none focus:border-gold"
         />
         <input
           type="number"
@@ -343,18 +343,18 @@ function GiftForm({
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           placeholder="Price (NOK)"
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-brand-500"
+          className="rounded-lg border border-gold/40 px-3 py-1.5 text-sm outline-none focus:border-gold"
         />
       </div>
       <input
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
         placeholder="Notes (size, color…)"
-        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-brand-500"
+        className="rounded-lg border border-gold/40 px-3 py-1.5 text-sm outline-none focus:border-gold"
       />
       <button
         type="submit"
-        className="rounded-lg bg-brand-600 py-1.5 text-sm font-semibold text-white hover:bg-brand-700"
+        className="rounded-lg btn-primary py-1.5 text-sm font-semibold"
       >
         Add
       </button>

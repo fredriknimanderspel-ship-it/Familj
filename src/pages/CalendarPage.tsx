@@ -48,50 +48,50 @@ export default function CalendarPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-cream">
           {format(cursor, 'MMMM yyyy')}
         </h1>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setCursor(addMonths(cursor, -1))}
-            className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-white"
+            className="rounded-lg border border-gold/40 p-2 text-cream/70 hover:bg-panel2"
           >
             <ChevronLeft size={18} />
           </button>
           <button
             onClick={() => setCursor(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-white"
+            className="rounded-lg border border-gold/40 px-3 py-2 text-sm font-medium text-cream/70 hover:bg-panel2"
           >
             Today
           </button>
           <button
             onClick={() => setCursor(addMonths(cursor, 1))}
-            className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-white"
+            className="rounded-lg border border-gold/40 p-2 text-cream/70 hover:bg-panel2"
           >
             <ChevronRight size={18} />
           </button>
           <button
             onClick={() => setModalDate(new Date())}
-            className="ml-2 flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            className="ml-2 flex items-center gap-1 rounded-lg btn-primary px-3 py-2 text-sm font-semibold"
           >
             <Plus size={16} /> Event
           </button>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
+      <div className="overflow-hidden rounded-2xl border border-gold/25 bg-panel">
+        <div className="grid grid-cols-7 border-b border-gold/25 bg-ink">
           {WEEKDAYS.map((d) => (
             <div
               key={d}
-              className="px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide text-slate-500"
+              className="px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide text-cream/60"
             >
               {d}
             </div>
           ))}
         </div>
         {weeks.map((week, wi) => (
-          <div key={wi} className="grid grid-cols-7 border-b border-slate-100 last:border-b-0">
+          <div key={wi} className="grid grid-cols-7 border-b border-gold/15 last:border-b-0">
             {week.map((d) => {
               const dayEvents = eventsForDay(d)
               const dayBirthdays = birthdaysForDay(d)
@@ -100,17 +100,17 @@ export default function CalendarPage() {
                 <div
                   key={d.toISOString()}
                   onClick={() => setModalDate(d)}
-                  className={`min-h-28 cursor-pointer border-r border-slate-100 p-2 last:border-r-0 hover:bg-brand-50/50 ${
-                    inMonth ? 'bg-white' : 'bg-slate-50/60'
+                  className={`min-h-28 cursor-pointer border-r border-gold/15 p-2 last:border-r-0 hover:bg-gold/10 ${
+                    inMonth ? 'bg-panel' : 'bg-ink/60'
                   }`}
                 >
                   <div
                     className={`mb-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-sm ${
                       isToday(d)
-                        ? 'bg-brand-600 font-bold text-white'
+                        ? 'btn-primary font-bold'
                         : inMonth
-                          ? 'font-medium text-slate-700'
-                          : 'text-slate-400'
+                          ? 'font-medium text-cream/80'
+                          : 'text-cream/50'
                     }`}
                   >
                     {fmtDay(d)}
@@ -143,7 +143,7 @@ export default function CalendarPage() {
                       )
                     })}
                     {dayEvents.length > 3 && (
-                      <span className="px-1 text-xs text-slate-400">
+                      <span className="px-1 text-xs text-cream/50">
                         +{dayEvents.length - 3} more
                       </span>
                     )}
@@ -155,7 +155,7 @@ export default function CalendarPage() {
         ))}
       </div>
 
-      {loading && <p className="mt-4 text-sm text-slate-400">Loading events…</p>}
+      {loading && <p className="mt-4 text-sm text-cream/50">Loading events…</p>}
 
       {(modalDate || editing) && (
         <EventModal

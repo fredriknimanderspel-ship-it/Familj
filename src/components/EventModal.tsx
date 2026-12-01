@@ -70,14 +70,14 @@ export default function EventModal({ initialDate, event, onClose, onSave, onDele
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl bg-panel p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-cream">
             {event ? 'Edit event' : 'New event'}
           </h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+          <button onClick={onClose} className="text-cream/50 hover:text-cream/70">
             <X size={20} />
           </button>
         </div>
@@ -87,17 +87,17 @@ export default function EventModal({ initialDate, event, onClose, onSave, onDele
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Title"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+            className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Description (optional)"
             rows={2}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+            className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
           <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">
+            <label className="flex flex-col gap-1 text-xs font-medium text-cream/60">
               Start
               <input
                 type={allDay ? 'date' : 'datetime-local'}
@@ -106,10 +106,10 @@ export default function EventModal({ initialDate, event, onClose, onSave, onDele
                 onChange={(e) =>
                   setStart(allDay ? `${e.target.value}T00:00` : e.target.value)
                 }
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500"
+                className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">
+            <label className="flex flex-col gap-1 text-xs font-medium text-cream/60">
               End
               <input
                 type={allDay ? 'date' : 'datetime-local'}
@@ -117,16 +117,16 @@ export default function EventModal({ initialDate, event, onClose, onSave, onDele
                 onChange={(e) =>
                   setEnd(e.target.value ? (allDay ? `${e.target.value}T23:59` : e.target.value) : '')
                 }
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500"
+                className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold"
               />
             </label>
           </div>
-          <label className="flex items-center gap-2 text-sm text-slate-600">
+          <label className="flex items-center gap-2 text-sm text-cream/70">
             <input
               type="checkbox"
               checked={allDay}
               onChange={(e) => setAllDay(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-brand-600"
+              className="h-4 w-4 rounded border-gold/40 text-gold"
             />
             All-day event
           </label>
@@ -139,7 +139,7 @@ export default function EventModal({ initialDate, event, onClose, onSave, onDele
                 className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                   category === c.value
                     ? 'border-transparent text-white'
-                    : 'border-slate-300 text-slate-600 hover:bg-slate-50'
+                    : 'border-gold/40 text-cream/70 hover:bg-panel2'
                 }`}
                 style={category === c.value ? { backgroundColor: c.color } : undefined}
               >
@@ -151,7 +151,7 @@ export default function EventModal({ initialDate, event, onClose, onSave, onDele
             <button
               type="submit"
               disabled={busy}
-              className="flex-1 rounded-lg bg-brand-600 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+              className="flex-1 rounded-lg btn-primary py-2 text-sm font-semibold disabled:opacity-50"
             >
               {busy ? 'Saving…' : event ? 'Save changes' : 'Add event'}
             </button>
@@ -171,7 +171,7 @@ export default function EventModal({ initialDate, event, onClose, onSave, onDele
             )}
           </div>
           {event && (
-            <p className="text-center text-xs text-slate-400">
+            <p className="text-center text-xs text-cream/50">
               Created {format(new Date(event.created_at), 'd MMM yyyy HH:mm')}
             </p>
           )}

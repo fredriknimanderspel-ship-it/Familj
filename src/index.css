@@ -2,25 +2,56 @@
 
 @theme {
   --font-sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-200: #ddd6fe;
-  --color-brand-300: #c4b5fd;
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #7c3aed;
-  --color-brand-700: #6d28d9;
-  --color-brand-800: #5b21b6;
-  --color-brand-900: #4c1d95;
+  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+
+  /* Nimander crest palette: deep purple + gold */
+  --color-ink: #150726; /* page background */
+  --color-panel: #241040; /* cards, sidebar, modals */
+  --color-panel2: #31195a; /* hover / secondary surfaces */
+  --color-cream: #f4ecda; /* main text */
+  --color-gold: #e3b341;
+  --color-gold-strong: #f6d568;
+  --color-gold-dark: #a97b1c;
+  --color-grape: #8b5cf6;
   --color-xmas-500: #dc2626;
   --color-xmas-600: #b91c1c;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
 }
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply bg-ink text-cream antialiased;
   font-family: var(--font-sans);
+  background-image:
+    radial-gradient(1100px 550px at 75% -10%, rgba(139, 92, 246, 0.30), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(227, 179, 65, 0.10), transparent 60%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
+  color: var(--color-gold-strong);
+  letter-spacing: 0.01em;
+}
+
+/* Gold primary button (crest style) */
+.btn-primary {
+  background: linear-gradient(180deg, #f6d568 0%, #e3b341 45%, #c08a1e 100%);
+  color: #241040;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 190, 0.6),
+    0 8px 18px -10px rgba(227, 179, 65, 0.6);
+}
+.btn-primary:hover {
+  background: linear-gradient(180deg, #ffe082 0%, #eab84f 45%, #cf9a26 100%);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
 }
