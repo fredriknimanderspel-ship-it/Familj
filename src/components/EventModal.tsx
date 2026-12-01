@@ -4,6 +4,7 @@ import { format } from 'date-fns'
 import type { EventCategory, FamilyEvent, Person } from '../lib/types'
 import { EVENT_CATEGORIES } from '../lib/types'
 import { toLocalInputValue } from '../lib/dates'
+import DateInput from './DateInput'
 import { parseRecurrence, serializeRecurrence, type RecurrenceFreq, type RecurrenceRule } from '../lib/recurrence'
 import type { EventInput } from '../lib/api'
 
@@ -167,24 +168,39 @@ export default function EventModal({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1 text-xs font-medium text-cream/60">
               Start
-              <input
-                type={allDay ? 'date' : 'datetime-local'}
-                required
-                value={allDay ? start.slice(0, 10) : start}
-                onChange={(e) => setStart(allDay ? `${e.target.value}T00:00` : e.target.value)}
-                className={inputCls}
-              />
+              {allDay ? (
+                <DateInput
+                  value={start.slice(0, 10)}
+                  onChange={(iso) => setStart(iso ? `${iso}T00:00` : '')}
+                  required
+                  className={inputCls}
+                />
+              ) : (
+                <input
+                  type="datetime-local"
+                  required
+                  value={start}
+                  onChange={(e) => setStart(e.target.value)}
+                  className={inputCls}
+                />
+              )}
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium text-cream/60">
               End
-              <input
-                type={allDay ? 'date' : 'datetime-local'}
-                value={end ? (allDay ? end.slice(0, 10) : end) : ''}
-                onChange={(e) =>
-                  setEnd(e.target.value ? (allDay ? `${e.target.value}T23:59` : e.target.value) : '')
-                }
-                className={inputCls}
-              />
+              {allDay ? (
+                <DateInput
+                  value={end ? end.slice(0, 10) : ''}
+                  onChange={(iso) => setEnd(iso ? `${iso}T23:59` : '')}
+                  className={inputCls}
+                />
+              ) : (
+                <input
+                  type="datetime-local"
+                  value={end}
+                  onChange={(e) => setEnd(e.target.value)}
+                  className={inputCls}
+                />
+              )}
             </label>
           </div>
           <label className="flex items-center gap-2 text-sm text-cream/80">
@@ -342,10 +358,9 @@ export default function EventModal({
                       />
                     )}
                     {ends === 'until' && (
-                      <input
-                        type="date"
+                      <DateInput
                         value={until}
-                        onChange={(e) => setUntil(e.target.value)}
+                        onChange={setUntil}
                         className={inputCls}
                       />
                     )}

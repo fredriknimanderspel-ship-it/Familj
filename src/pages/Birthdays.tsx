@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { format, parseISO } from 'date-fns'
+import { format } from 'date-fns'
 import { Cake, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { usePeople } from '../lib/hooks'
 import { deletePerson, savePerson, type PersonInput } from '../lib/api'
@@ -8,10 +8,12 @@ import {
   chineseAnimal,
   currentAge,
   daysUntil,
+  fmtBirthDate,
   nextBirthday,
   splitName,
   starsign,
 } from '../lib/dates'
+import DateInput from '../components/DateInput'
 import type { Person } from '../lib/types'
 
 export default function Birthdays() {
@@ -130,9 +132,7 @@ export default function Birthdays() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-cream/80">
-                    {format(parseISO(p.birth_date), 'd MMM yyyy')}
-                  </td>
+                  <td className="px-4 py-3 text-cream/80">{fmtBirthDate(p.birth_date)}</td>
                   <td className="px-4 py-3 font-semibold text-cream">{currentAge(p.birth_date)}</td>
                   <td className="px-4 py-3 text-cream/80">
                     <span className="mr-1">{ss.emoji}</span>
@@ -254,12 +254,11 @@ function PersonModal({
             className="rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
           <label className="flex flex-col gap-1 text-xs font-medium text-cream/60">
-            Birth date
-            <input
-              type="date"
-              required
+            Birth date (DD/MM/YYYY)
+            <DateInput
               value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
+              onChange={setBirthDate}
+              required
               className="rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
             />
           </label>
