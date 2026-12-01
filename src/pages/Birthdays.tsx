@@ -1,22 +1,47 @@
 import { useMemo, useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { Cake, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Cake, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { usePeople } from '../lib/hooks'
 import { deletePerson, savePerson, type PersonInput } from '../lib/api'
-import { ageOn, daysUntil, nextBirthday } from '../lib/dates'
+import {
+  ageOn,
+  chineseAnimal,
+  currentAge,
+  daysUntil,
+  nextBirthday,
+  splitName,
+  starsign,
+} from '../lib/dates'
 import type { Person } from '../lib/types'
 
 export default function Birthdays() {
   const { people, loading } = usePeople()
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Person | null>(null)
+  const [query, setQuery] = useState('')
+
+  // Search across name, starsign and chinese animal
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return people
+    return people.filter((p) => {
+      const ss = starsign(p.birth_date)
+      const an = chineseAnimal(p.birth_date)
+      return (
+        p.name.toLowerCase().includes(q) ||
+        (p.relation ?? '').toLowerCase().includes(q) ||
+        ss.name.toLowerCase().includes(q) ||
+        an.name.toLowerCase().includes(q)
+      )
+    })
+  }, [people, query])
 
   // Sort by next upcoming birthday
   const sorted = useMemo(() => {
-    return [...people].sort(
+    return [...filtered].sort(
       (a, b) => daysUntil(nextBirthday(a.birth_date)) - daysUntil(nextBirthday(b.birth_date)),
     )
-  }, [people])
+  }, [filtered])
 
   const save = async (data: PersonInput) => {
     await savePerson(editing?.id ?? null, data)
@@ -32,95 +57,140 @@ export default function Birthdays() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-cream">Birthdays</h1>
+          <h1 className="font-display text-2xl">Birthdays</h1>
           <p className="mt-1 text-sm text-cream/60">
             Birthdays show up automatically on the calendar every year.
           </p>
         </div>
-        <button
-          onClick={() => {
-            setEditing(null)
-            setModalOpen(true)
-          }}
-          className="flex items-center gap-1 rounded-lg btn-primary px-3 py-2 text-sm font-semibold"
-        >
-          <Plus size={16} /> Add person
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-cream/40"
+            />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search name, sign, animal…"
+              className="w-64 rounded-lg border border-gold/40 bg-ink/60 py-2 pl-9 pr-3 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-gold focus:ring-2 focus:ring-gold/30"
+            />
+          </div>
+          <button
+            onClick={() => {
+              setEditing(null)
+              setModalOpen(true)
+            }}
+            className="btn-primary flex items-center gap-1 rounded-lg px-3 py-2 text-sm"
+          >
+            <Plus size={16} /> Add person
+          </button>
+        </div>
       </div>
 
       {loading && <p className="text-sm text-cream/50">Loading…</p>}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {sorted.map((p) => {
-          const next = nextBirthday(p.birth_date)
-          const days = daysUntil(next)
-          const age = ageOn(p.birth_date, next.getFullYear())
-          return (
-            <div
-              key={p.id}
-              className="rounded-2xl border border-gold/25 bg-panel p-5 shadow-sm"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-pink-100 text-pink-600">
-                    <Cake size={20} />
-                  </div>
-                  <div>
-                    <div className="font-semibold text-cream">{p.name}</div>
-                    {p.relation && (
-                      <div className="text-xs text-cream/60">{p.relation}</div>
-                    )}
-                  </div>
-                </div>
-                <div className="flex gap-1">
-                  <button
-                    onClick={() => {
-                      setEditing(p)
-                      setModalOpen(true)
-                    }}
-                    className="rounded-md p-1.5 text-cream/50 hover:bg-panel2 hover:text-cream/70"
-                  >
-                    <Pencil size={15} />
-                  </button>
-                  <button
-                    onClick={() => remove(p.id)}
-                    className="rounded-md p-1.5 text-cream/50 hover:bg-red-50 hover:text-red-600"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              </div>
-              <div className="mt-4 text-sm text-cream/70">
-                Born {format(parseISO(p.birth_date), 'd MMMM yyyy')}
-              </div>
-              <div className="mt-3 flex items-center justify-between rounded-lg bg-ink px-3 py-2">
-                <span className="text-sm text-cream/70">
-                  Turns <strong className="text-cream">{age}</strong> on{' '}
-                  {format(next, 'd MMM')}
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                    days === 0
-                      ? 'bg-pink-600 text-white'
-                      : days <= 7
-                        ? 'bg-pink-100 text-pink-700'
-                        : 'bg-panel2 text-cream/70'
-                  }`}
-                >
-                  {days === 0 ? 'Today! 🎉' : `${days} days`}
-                </span>
-              </div>
-              {p.notes && <p className="mt-3 text-xs text-cream/50">{p.notes}</p>}
-            </div>
-          )
-        })}
-        {!loading && people.length === 0 && (
-          <div className="col-span-full rounded-2xl border border-dashed border-gold/40 p-10 text-center text-cream/50">
-            No people yet — add your family members to start tracking birthdays.
-          </div>
-        )}
+      {/* Searchable list */}
+      <div className="overflow-hidden rounded-2xl border border-gold/25 bg-panel shadow-sm">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-gold/25 bg-ink/60 text-xs uppercase tracking-wide text-gold/80">
+              <th className="px-4 py-3 font-semibold">Name</th>
+              <th className="px-4 py-3 font-semibold">Birth date</th>
+              <th className="px-4 py-3 font-semibold">Age</th>
+              <th className="px-4 py-3 font-semibold">Starsign</th>
+              <th className="px-4 py-3 font-semibold">Chinese year</th>
+              <th className="px-4 py-3 font-semibold">Next birthday</th>
+              <th className="px-4 py-3" />
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((p) => {
+              const next = nextBirthday(p.birth_date)
+              const days = daysUntil(next)
+              const age = ageOn(p.birth_date, next.getFullYear())
+              const ss = starsign(p.birth_date)
+              const an = chineseAnimal(p.birth_date)
+              const { first, sur } = splitName(p.name)
+              return (
+                <tr key={p.id} className="border-b border-gold/10 last:border-b-0 hover:bg-gold/5">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold">
+                        <Cake size={16} />
+                      </div>
+                      <div>
+                        <div className="font-medium text-cream">
+                          {first} {sur && <span className="text-gold-strong">{sur}</span>}
+                        </div>
+                        {p.relation && (
+                          <div className="text-xs text-cream/50">{p.relation}</div>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-cream/80">
+                    {format(parseISO(p.birth_date), 'd MMM yyyy')}
+                  </td>
+                  <td className="px-4 py-3 font-semibold text-cream">{currentAge(p.birth_date)}</td>
+                  <td className="px-4 py-3 text-cream/80">
+                    <span className="mr-1">{ss.emoji}</span>
+                    {ss.name}
+                  </td>
+                  <td className="px-4 py-3 text-cream/80">
+                    <span className="mr-1">{an.emoji}</span>
+                    {an.name}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                        days === 0
+                          ? 'bg-gold text-ink'
+                          : days <= 7
+                            ? 'bg-gold/20 text-gold-strong'
+                            : 'bg-ink text-cream/60'
+                      }`}
+                    >
+                      {days === 0 ? 'Today! 🎉' : `${format(next, 'd MMM')} · ${days}d`}
+                    </span>
+                    <span className="ml-2 text-xs text-cream/50">turns {age}</span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-1">
+                      <button
+                        onClick={() => {
+                          setEditing(p)
+                          setModalOpen(true)
+                        }}
+                        className="rounded-md p-1.5 text-cream/40 hover:bg-gold/10 hover:text-gold"
+                        title="Edit"
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        onClick={() => remove(p.id)}
+                        className="rounded-md p-1.5 text-cream/40 hover:bg-red-500/10 hover:text-red-400"
+                        title="Delete"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )
+            })}
+            {!loading && sorted.length === 0 && (
+              <tr>
+                <td colSpan={7} className="px-4 py-10 text-center text-cream/40">
+                  {query
+                    ? `No one matches "${query}".`
+                    : 'No people yet — add your family members to start tracking birthdays.'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
 
       {modalOpen && (
@@ -162,18 +232,16 @@ function PersonModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-panel p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-gold/25 bg-panel p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-cream">
-            {person ? 'Edit person' : 'Add person'}
-          </h2>
-          <button onClick={onClose} className="text-cream/50 hover:text-cream/70">
+          <h2 className="font-display text-lg">{person ? 'Edit person' : 'Add person'}</h2>
+          <button onClick={onClose} className="text-cream/40 hover:text-cream">
             <X size={20} />
           </button>
         </div>
@@ -182,8 +250,8 @@ function PersonModal({
             autoFocus
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Name"
-            className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+            placeholder="First Surname"
+            className="rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
           <label className="flex flex-col gap-1 text-xs font-medium text-cream/60">
             Birth date
@@ -192,26 +260,26 @@ function PersonModal({
               required
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}
-              className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold"
+              className="rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
             />
           </label>
           <input
             value={relation}
             onChange={(e) => setRelation(e.target.value)}
             placeholder="Relation (e.g. daughter, grandma)"
-            className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+            className="rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Notes (gift ideas, allergies…)"
             rows={2}
-            className="rounded-lg border border-gold/40 px-3 py-2 text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+            className="rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
           <button
             type="submit"
             disabled={busy}
-            className="mt-2 rounded-lg btn-primary py-2 text-sm font-semibold disabled:opacity-50"
+            className="btn-primary mt-2 rounded-lg py-2 text-sm disabled:opacity-50"
           >
             {person ? 'Save changes' : 'Add person'}
           </button>

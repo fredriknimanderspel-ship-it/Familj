@@ -2,6 +2,7 @@ import {
   addDays,
   addMonths,
   differenceInCalendarDays,
+  differenceInCalendarYears,
   endOfMonth,
   format,
   getDay,
@@ -93,3 +94,65 @@ export function toLocalInputValue(d: Date) {
 }
 
 export { endOfMonth, getDay }
+
+/** Current age in whole years. */
+export function currentAge(birthDate: string, from: Date = new Date()): number {
+  return differenceInCalendarYears(from, parseISO(birthDate))
+}
+
+const STARSIGNS: { name: string; emoji: string; from: [number, number]; to: [number, number] }[] = [
+  { name: 'Capricorn', emoji: '♑', from: [12, 22], to: [12, 31] },
+  { name: 'Capricorn', emoji: '♑', from: [1, 1], to: [1, 19] },
+  { name: 'Aquarius', emoji: '♒', from: [1, 20], to: [1, 31] },
+  { name: 'Aquarius', emoji: '♒', from: [2, 1], to: [2, 18] },
+  { name: 'Pisces', emoji: '♓', from: [2, 19], to: [3, 20] },
+  { name: 'Aries', emoji: '♈', from: [3, 21], to: [4, 19] },
+  { name: 'Taurus', emoji: '♉', from: [4, 20], to: [5, 20] },
+  { name: 'Gemini', emoji: '♊', from: [5, 21], to: [6, 20] },
+  { name: 'Cancer', emoji: '♋', from: [6, 21], to: [7, 22] },
+  { name: 'Leo', emoji: '♌', from: [7, 23], to: [8, 22] },
+  { name: 'Virgo', emoji: '♍', from: [8, 23], to: [9, 22] },
+  { name: 'Libra', emoji: '♎', from: [9, 23], to: [10, 22] },
+  { name: 'Scorpio', emoji: '♏', from: [10, 23], to: [11, 21] },
+  { name: 'Sagittarius', emoji: '♐', from: [11, 22], to: [12, 21] },
+]
+
+/** Western starsign from a YYYY-MM-DD birth date. */
+export function starsign(birthDate: string): { name: string; emoji: string } {
+  const d = parseISO(birthDate)
+  const val = (d.getMonth() + 1) * 100 + d.getDate()
+  const hit = STARSIGNS.find((s) => {
+    const fromVal = s.from[0] * 100 + s.from[1]
+    const toVal = s.to[0] * 100 + s.to[1]
+    return val >= fromVal && val <= toVal
+  })
+  return hit ?? STARSIGNS[0]
+}
+
+const CHINESE_ANIMALS = [
+  { name: 'Rat', emoji: '🐀' },
+  { name: 'Ox', emoji: '🐂' },
+  { name: 'Tiger', emoji: '🐅' },
+  { name: 'Rabbit', emoji: '🐇' },
+  { name: 'Dragon', emoji: '🐉' },
+  { name: 'Snake', emoji: '🐍' },
+  { name: 'Horse', emoji: '🐴' },
+  { name: 'Goat', emoji: '🐐' },
+  { name: 'Monkey', emoji: '🐒' },
+  { name: 'Rooster', emoji: '🐓' },
+  { name: 'Dog', emoji: '🐕' },
+  { name: 'Pig', emoji: '🐖' },
+]
+
+/** Chinese zodiac animal by birth year (year-based approximation). */
+export function chineseAnimal(birthDate: string): { name: string; emoji: string } {
+  const year = parseISO(birthDate).getFullYear()
+  return CHINESE_ANIMALS[(year - 4) % 12]
+}
+
+/** Split a full name into first name and surname for display. */
+export function splitName(name: string): { first: string; sur: string } {
+  const parts = name.trim().split(/\s+/)
+  if (parts.length <= 1) return { first: name.trim(), sur: '' }
+  return { first: parts[0], sur: parts.slice(1).join(' ') }
+}
