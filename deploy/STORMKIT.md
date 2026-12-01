@@ -10,17 +10,21 @@ browser ──https──▶ planner.yourdomain.com  (Stormkit, your domain, TLS
                      └─ static files from dist/
 ```
 
-## 1. Push the code to git (Stormkit deploys from a repo)
+## 1. Push the code to your existing GitHub repo
+
+The project is already a local git repo (branch `main`, secrets excluded via
+`.gitignore`). Push it to your existing repo:
 
 ```bash
 cd family-planner
-git init && git add -A && git commit -m "FamilyPlanner"
-# create a repo on GitHub/GitLab and push
+git remote add origin https://github.com/fredriknimanderspel-ship-it/Familj.git
+git push -u origin main
 ```
 
 ## 2. Create the app in Stormkit
 
-1. [app.stormkit.io](https://app.stormkit.io) → **New app** → connect your git repo.
+1. [app.stormkit.io](https://app.stormkit.io) → **New app** → pick
+   `fredriknimanderspel-ship-it/Familj` from your connected GitHub.
 2. Build settings:
    - **Build command:** `npm ci && npm run build`
    - **Output directory:** `dist`
