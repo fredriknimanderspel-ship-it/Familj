@@ -221,13 +221,20 @@ function PersonModal({
   const [relation, setRelation] = useState(person?.relation ?? '')
   const [notes, setNotes] = useState(person?.notes ?? '')
   const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !birthDate) return
     setBusy(true)
-    await onSave({ name: name.trim(), birth_date: birthDate, relation: relation.trim(), notes: notes.trim() })
-    setBusy(false)
+    setErr(null)
+    try {
+      await onSave({ name: name.trim(), birth_date: birthDate, relation: relation.trim(), notes: notes.trim() })
+      setBusy(false)
+    } catch (e2) {
+      setBusy(false)
+      setErr(e2 instanceof Error ? e2.message : String(e2))
+    }
   }
 
   return (
@@ -275,6 +282,7 @@ function PersonModal({
             rows={2}
             className="rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
+          {err && <p className="text-sm text-red-400">{err}</p>}
           <button
             type="submit"
             disabled={busy}

@@ -49,6 +49,7 @@ export default function EventModal({
   const [count, setCount] = useState(10)
   const [until, setUntil] = useState('')
   const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
 
   useEffect(() => {
     const src = overrideOf?.parent ?? event
@@ -112,22 +113,28 @@ export default function EventModal({
           until: ends === 'until' ? until : undefined,
         }
       : null
-    await onSave({
-      title: title.trim(),
-      description: description.trim(),
-      start: new Date(start).toISOString(),
-      end: end ? new Date(end).toISOString() : null,
-      all_day: allDay,
-      category,
-      gift,
-      member_ids: memberIds,
-      responsible: responsible || null,
-      recurrence: rule && !overrideOf ? serializeRecurrence(rule) : null,
-      parent_id: overrideOf?.parent.id ?? (event?.parent_id ?? null),
-      occurrence_date: overrideOf?.occurrenceDate ?? null,
-    })
-    setBusy(false)
-    onClose()
+    setErr(null)
+    try {
+      await onSave({
+        title: title.trim(),
+        description: description.trim(),
+        start: new Date(start).toISOString(),
+        end: end ? new Date(end).toISOString() : null,
+        all_day: allDay,
+        category,
+        gift,
+        member_ids: memberIds,
+        responsible: responsible || null,
+        recurrence: rule && !overrideOf ? serializeRecurrence(rule) : null,
+        parent_id: overrideOf?.parent.id ?? (event?.parent_id ?? null),
+        occurrence_date: overrideOf?.occurrenceDate ?? null,
+      })
+      setBusy(false)
+      onClose()
+    } catch (e) {
+      setBusy(false)
+      setErr(e instanceof Error ? e.message : String(e))
+    }
   }
 
   const inputCls =
@@ -370,6 +377,7 @@ export default function EventModal({
             </div>
           )}
 
+          {err && <p className="mt-2 text-sm text-red-400">{err}</p>}
           <div className="mt-2 flex items-center gap-2">
             <button
               type="submit"
