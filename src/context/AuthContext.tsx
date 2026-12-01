@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import {
   useAuthenticationStatus,
   useSignInEmailPassword,
@@ -33,6 +33,17 @@ function errorMessage(e: unknown): string {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuthenticationStatus()
+  // If the backend is unreachable, the auth client can stay "loading" forever.
+  // After a timeout we treat it as signed out so the UI never hangs on Loading…
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    if (!isLoading) {
+      setStuck(false)
+      return
+    }
+    const t = setTimeout(() => setStuck(true), 6000)
+    return () => clearTimeout(t)
+  }, [isLoading])
   const userData = useUserData()
   const { signInEmailPassword } = useSignInEmailPassword()
   const { signUpEmailPassword } = useSignUpEmailPassword()
@@ -61,7 +72,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user = userData ? { id: userData.id, email: userData.email } : null
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, loading: isLoading, signIn, signUp, signOut }}>
+    <AuthContext.Provider
+      value={{ user, isAuthenticated, loading: isLoading && !stuck, signIn, signUp, signOut }}
+    >
       {children}
     </AuthContext.Provider>
   )
