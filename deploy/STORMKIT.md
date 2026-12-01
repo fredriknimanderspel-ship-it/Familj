@@ -1,19 +1,18 @@
-# Deploying FamilyPlanner on Stormkit (with your own domain)
+# Deploying FamilyPlanner on Stormkit — nimander.se
 
-Stormkit hosts the static frontend and can **proxy the API** to Nhost Cloud, so the
-browser only ever talks to *your* domain — this neatly avoids the office firewall
-blocking `*.nhost.app` (the proxy runs server-side, from Stormkit's infrastructure).
+Stormkit hosts the static frontend on **https://nimander.se** and proxies `/v1/*` to
+Nhost Cloud, so the browser only talks to your own domain (the office firewall that
+blocks `*.nhost.app` is not involved — the proxy runs server-side from Stormkit).
 
 ```
-browser ──https──▶ planner.yourdomain.com  (Stormkit, your domain, TLS ok)
-                     │  /v1/*  ──proxy──▶ https://<sub>.<region>.nhost.app/v1/*  (server-side)
+browser ──https──▶ https://nimander.se            (Stormkit, your domain)
+                     │  /v1/* ──proxy──▶ https://dbugtcbbuhghnrntct.eu-central-1.nhost.app/v1/*
                      └─ static files from dist/
 ```
 
-## 1. Push the code to your existing GitHub repo
+## 1. Push the code to GitHub ✅ (done)
 
-The project is already a local git repo (branch `main`, secrets excluded via
-`.gitignore`). Push it to your existing repo:
+Repo: `fredriknimanderspel-ship-it/Familj`, branch `main`.
 
 ```bash
 cd family-planner
@@ -23,23 +22,18 @@ git push -u origin main
 
 ## 2. Create the app in Stormkit
 
-1. [app.stormkit.io](https://app.stormkit.io) → **New app** → pick
-   `fredriknimanderspel-ship-it/Familj` from your connected GitHub.
+1. [app.stormkit.io](https://app.stormkit.io) → **New app** →
+   `fredriknimanderspel-ship-it/Familj`.
 2. Build settings:
    - **Build command:** `npm ci && npm run build`
    - **Output directory:** `dist`
-3. **Environment variables** (per environment, used at build time — Vite inlines them):
+3. **Environment variables** (per environment; used at build time, Vite inlines them):
 
    ```env
-   VITE_NHOST_BACKEND_URL=https://planner.yourdomain.com/v1
+   VITE_NHOST_BACKEND_URL=https://nimander.se/v1
    ```
 
-   (Replace `planner.yourdomain.com` with your real subdomain.)
-
-## 3. Add the API proxy + SPA fallback (Redirects)
-
-In the Stormkit UI → your environment → **Redirects**, add (or via API
-`POST https://api.stormkit.io/v1/redirects` with `{"redirects": [...]}`):
+## 3. Redirects (environment → Redirects) — in this order
 
 ```json
 {
@@ -50,31 +44,32 @@ In the Stormkit UI → your environment → **Redirects**, add (or via API
 }
 ```
 
-- The `/v1/*` rule must come **first**. It proxies auth/graphql/storage to Nhost Cloud.
-- The `/*` → `/index.html` rule is the SPA fallback for client-side routes
-  (`/calendar`, `/gifts`…). Keep it last; static files still win when they exist.
-- Replace the `to` host with your project's `<subdomain>.<region>.nhost.app`.
+- `/v1/*` first: proxies auth/graphql/storage to Nhost Cloud.
+- `/*` → `/index.html`: SPA fallback so `/calendar`, `/gifts`… survive a refresh.
 
-## 4. Attach your domain
+(API alternative: `POST https://api.stormkit.io/v1/redirects` with the JSON above as
+`{"redirects": [...]}` and your API key.)
 
-Stormkit UI → **Domains** → add `planner.yourdomain.com` → it shows the DNS record to
-create at your registrar (CNAME to Stormkit, or A record). TLS certificate is issued
-automatically.
+## 4. Attach nimander.se
+
+Stormkit UI → **Domains** → add `nimander.se` (and `www.nimander.se` if you want it).
+Stormkit shows the exact DNS records to create at your registrar/DNS provider for the
+`.se` domain (ALIAS/CNAME, or A records for the apex — follow what Stormkit displays).
+TLS certificate is issued automatically.
 
 ## 5. Deploy & verify
 
-Push to the connected branch (or trigger a deploy in the UI). Then check:
+Push/trigger a deploy, then check:
 
-- `https://planner.yourdomain.com` → login page loads
-- Sign up works (auth goes through your domain → proxy → Nhost)
-- Add an event → appears; refresh on `/calendar` works (SPA fallback)
-- Live sync: the app uses a websocket (`wss://…/v1/graphql`) with a **5-second polling
-  fallback** — if Stormkit's proxy doesn't pass websockets, you still get updates
-  within ~5 s.
+- `https://nimander.se` → login page loads
+- Sign up works (auth goes nimander.se → proxy → Nhost)
+- Add an event → it appears; refresh on `/calendar` works (SPA fallback)
+- Live sync uses `wss://nimander.se/v1/graphql`; if the proxy doesn't pass websockets,
+  the app automatically falls back to 5-second polling.
 
 ## Alternative (no proxy)
 
-If you'd rather call Nhost Cloud directly from the browser, set the build env to
-`VITE_NHOST_SUBDOMAIN` + `VITE_NHOST_REGION` instead and skip the `/v1/*` redirect.
-That works from networks that allow `nhost.app` (home/hotspot), but **not** from the
-office network.
+Set build env `VITE_NHOST_SUBDOMAIN=dbugtcbbuhghnrntct` +
+`VITE_NHOST_REGION=eu-central-1` instead and skip the `/v1/*` redirect — the browser
+then calls `nhost.app` directly. Works from networks that allow `nhost.app`
+(home/hotspot), **not** from the office network.
