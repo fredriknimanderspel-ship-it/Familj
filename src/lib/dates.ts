@@ -12,7 +12,6 @@ import {
   startOfMonth,
   startOfWeek,
 } from 'date-fns'
-import { sv } from 'date-fns/locale'
 
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -158,40 +157,37 @@ export function splitName(name: string): { first: string; sur: string } {
   return { first: parts[0], sur: parts.slice(1).join(' ') }
 }
 
-// ── Explicit DD/MM/YYYY date input ───────────────────────────────
+// ── Explicit YYYYMMDD date input ─────────────────────────────────
 // The native <input type="date"> renders in the browser/OS locale
 // (MM/DD/YYYY vs DD/MM/YYYY), which silently swaps day and month.
-// These helpers make the format explicit and unambiguous.
+// Swedish compact format YYYYMMDD (e.g. 19900515) is unambiguous.
 
-/** "1990-05-15" -> "15/05/1990" */
+/** "1990-05-15" -> "19900515" */
 export function isoToDisplayDate(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
   if (!m) return ''
-  return `${m[3]}/${m[2]}/${m[1]}`
+  return `${m[1]}${m[2]}${m[3]}`
 }
 
-/** Mask free-typed digits into DD/MM/YYYY while typing. */
+/** Mask free-typed digits into YYYYMMDD while typing. */
 export function maskDateInput(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 8)
-  if (digits.length <= 2) return digits
-  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`
-  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`
+  return raw.replace(/\D/g, '').slice(0, 8)
 }
 
-/** Strictly parse "DD/MM/YYYY" -> "YYYY-MM-DD", or null if not a real date. */
+/** Strictly parse "YYYYMMDD" -> "YYYY-MM-DD", or null if not a real date. */
 export function parseDisplayDate(text: string): string | null {
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim())
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(text.trim())
   if (!m) return null
-  const d = Number(m[1])
+  const y = Number(m[1])
   const mo = Number(m[2])
-  const y = Number(m[3])
+  const d = Number(m[3])
   if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return null
   const dt = new Date(y, mo - 1, d)
   if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null
-  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+  return `${m[1]}-${m[2]}-${m[3]}`
 }
 
-/** Display a YYYY-MM-DD date in Swedish style, e.g. "15 maj 1990". */
+/** Display a YYYY-MM-DD date in Swedish compact style, e.g. "19900515". */
 export function fmtBirthDate(iso: string): string {
-  return format(parseISO(iso), 'd MMM yyyy', { locale: sv })
+  return format(parseISO(iso), 'yyyyMMdd')
 }

@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { isoToDisplayDate, maskDateInput, parseDisplayDate } from '../lib/dates'
 
 /**
- * Explicit DD/MM/YYYY date input. Replaces the native <input type="date">,
- * whose on-screen format follows the browser locale and can silently swap
- * day/month. `value`/`onChange` use the unambiguous ISO form YYYY-MM-DD;
- * invalid or incomplete input is reported as '' so form validation catches it.
+ * Explicit YYYYMMDD date input (Swedish compact, e.g. 19900515).
+ * Replaces the native <input type="date">, whose on-screen format follows
+ * the browser locale and can silently swap day/month. `value`/`onChange`
+ * use the unambiguous ISO form YYYY-MM-DD; invalid or incomplete input is
+ * reported as '' so form validation catches it.
  */
 export default function DateInput({
   value,
@@ -14,7 +15,7 @@ export default function DateInput({
   required,
   autoFocus,
   id,
-  placeholder = 'DD/MM/YYYY',
+  placeholder = 'YYYYMMDD',
 }: {
   value: string // YYYY-MM-DD
   onChange: (iso: string) => void
