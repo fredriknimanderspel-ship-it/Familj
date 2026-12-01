@@ -1,11 +1,28 @@
 import { useMemo, useState } from 'react'
-import { addMonths, format, isSameDay, parseISO } from 'date-fns'
+import { addDays, endOfMonth, format, isSameDay, parseISO, startOfMonth } from 'date-fns'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEvents, usePeople } from '../lib/hooks'
 import { EVENT_CATEGORIES, type FamilyEvent } from '../lib/types'
 import { WEEKDAYS, fmtDay, getMonthGrid, isInMonth, isToday, nextBirthday } from '../lib/dates'
-import { deleteEvent, saveEvent, type EventInput } from '../lib/api'
+import { addGiftReminder, deleteEvent, saveEvent, type EventInput } from '../lib/api'
+import { generateOccurrences, parseRecurrence } from '../lib/recurrence'
+import { colorForName } from '../lib/util'
 import EventModal from '../components/EventModal'
+
+interface DisplayEvent {
+  key: string
+  id: string
+  title: string
+  description: string
+  start: string
+  all_day: boolean
+  category: FamilyEvent['category']
+  gift: boolean
+  memberNames: string[]
+  responsible: string | null
+  color: string
+  isOverride?: boolean
+}
 
 export default function CalendarPage() {
   const { events, loading } = useEvents()
@@ -21,6 +38,58 @@ export default function CalendarPage() {
   const month = cursor.getMonth()
   const weeks = useMemo(() => getMonthGrid(year, month), [year, month])
 
+  const memberName = (id: string) => people.find((p) => p.id === id)?.name ?? '?'
+
+  // Expand events for the visible month: one-offs + overrides + recurring occurrences
+  const displayEvents = useMemo<DisplayEvent[]>(() => {
+    const windowFrom = addDays(startOfMonth(cursor), -7)
+    const windowTo = addDays(endOfMonth(cursor), 7)
+    const overrides = new Map<string, string[]>()
+    for (const e of events) {
+      if (e.parent_id && e.occurrence_date) {
+        const list = overrides.get(e.parent_id) ?? []
+        list.push(e.occurrence_date)
+        overrides.set(e.parent_id, list)
+      }
+    }
+    const out: DisplayEvent[] = []
+    for (const e of events) {
+      const base = {
+        id: e.id,
+        title: e.title,
+        description: e.description,
+        all_day: e.all_day,
+        category: e.category,
+        gift: e.gift ?? false,
+        memberNames: (e.member_ids ?? []).map(memberName),
+        responsible: e.responsible ?? null,
+        color: colorForName(e.responsible) ?? EVENT_CATEGORIES.find((c) => c.value === e.category)?.color ?? '#64748b',
+      }
+      if (e.parent_id) {
+        // single-occurrence override: a normal row on its date
+        out.push({ ...base, key: e.id, start: e.start, isOverride: true })
+        continue
+      }
+      const rule = parseRecurrence(e.recurrence)
+      if (rule) {
+        for (const occ of generateOccurrences(
+          e.start,
+          e.end,
+          e.all_day,
+          rule,
+          windowFrom,
+          windowTo,
+          overrides.get(e.id) ?? [],
+        )) {
+          out.push({ ...base, key: `${e.id}@${occ.date}`, start: occ.start })
+        }
+      } else {
+        out.push({ ...base, key: e.id, start: e.start })
+      }
+    }
+    return out
+  }, [events, people, cursor])
+
   // Birthday pseudo-events for the visible month
   const birthdayEvents = useMemo(() => {
     return people.flatMap((p) => {
@@ -32,47 +101,54 @@ export default function CalendarPage() {
     })
   }, [people, year, month])
 
-  const eventsForDay = (d: Date) =>
-    events.filter((e) => {
-      const s = parseISO(e.start)
-      if (e.all_day) return isSameDay(s, d)
-      return isSameDay(s, d)
-    })
-
+  const eventsForDay = (d: Date) => displayEvents.filter((e) => isSameDay(parseISO(e.start), d))
   const birthdaysForDay = (d: Date) => birthdayEvents.filter((b) => isSameDay(b.date, d))
 
   const handleSave = async (data: EventInput) => {
     await saveEvent(editing?.id ?? null, data)
+    // gift reminder on the Sunday before (only for new one-off events with gift=yes)
+    if (!editing && data.gift && !data.recurrence) {
+      await addGiftReminder(data.title, data.start)
+    }
   }
+
+  const tooltip = (e: DisplayEvent) =>
+    [
+      e.title,
+      e.description,
+      e.memberNames.length ? `👥 ${e.memberNames.join(', ')}` : '',
+      e.responsible ? `🎯 ${e.responsible}` : '',
+      e.gift ? '🎁 gift expected' : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
 
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-cream">
-          {format(cursor, 'MMMM yyyy')}
-        </h1>
+        <h1 className="font-display text-2xl">{format(cursor, 'MMMM yyyy')}</h1>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setCursor(addMonths(cursor, -1))}
-            className="rounded-lg border border-gold/40 p-2 text-cream/70 hover:bg-panel2"
+            onClick={() => setCursor(new Date(year, month - 1, 1))}
+            className="rounded-lg border border-gold/40 p-2 text-cream/70 hover:bg-gold/10"
           >
             <ChevronLeft size={18} />
           </button>
           <button
             onClick={() => setCursor(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}
-            className="rounded-lg border border-gold/40 px-3 py-2 text-sm font-medium text-cream/70 hover:bg-panel2"
+            className="rounded-lg border border-gold/40 px-3 py-2 text-sm font-medium text-cream/70 hover:bg-gold/10"
           >
             Today
           </button>
           <button
-            onClick={() => setCursor(addMonths(cursor, 1))}
-            className="rounded-lg border border-gold/40 p-2 text-cream/70 hover:bg-panel2"
+            onClick={() => setCursor(new Date(year, month + 1, 1))}
+            className="rounded-lg border border-gold/40 p-2 text-cream/70 hover:bg-gold/10"
           >
             <ChevronRight size={18} />
           </button>
           <button
             onClick={() => setModalDate(new Date())}
-            className="ml-2 flex items-center gap-1 rounded-lg btn-primary px-3 py-2 text-sm font-semibold"
+            className="btn-primary ml-2 flex items-center gap-1 rounded-lg px-3 py-2 text-sm"
           >
             <Plus size={16} /> Event
           </button>
@@ -84,14 +160,14 @@ export default function CalendarPage() {
           {WEEKDAYS.map((d) => (
             <div
               key={d}
-              className="px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide text-cream/60"
+              className="px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide text-gold/80"
             >
               {d}
             </div>
           ))}
         </div>
         {weeks.map((week, wi) => (
-          <div key={wi} className="grid grid-cols-7 border-b border-gold/15 last:border-b-0">
+          <div key={wi} className="grid grid-cols-7 border-b border-gold/10 last:border-b-0">
             {week.map((d) => {
               const dayEvents = eventsForDay(d)
               const dayBirthdays = birthdaysForDay(d)
@@ -100,17 +176,13 @@ export default function CalendarPage() {
                 <div
                   key={d.toISOString()}
                   onClick={() => setModalDate(d)}
-                  className={`min-h-28 cursor-pointer border-r border-gold/15 p-2 last:border-r-0 hover:bg-gold/10 ${
+                  className={`min-h-28 cursor-pointer border-r border-gold/10 p-2 last:border-r-0 hover:bg-gold/10 ${
                     inMonth ? 'bg-panel' : 'bg-ink/60'
                   }`}
                 >
                   <div
                     className={`mb-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-sm ${
-                      isToday(d)
-                        ? 'btn-primary font-bold'
-                        : inMonth
-                          ? 'font-medium text-cream/80'
-                          : 'text-cream/50'
+                      isToday(d) ? 'btn-primary font-bold' : inMonth ? 'font-medium text-cream' : 'text-cream/40'
                     }`}
                   >
                     {fmtDay(d)}
@@ -119,33 +191,29 @@ export default function CalendarPage() {
                     {dayBirthdays.map((b) => (
                       <div
                         key={b.person.id}
-                        className="truncate rounded-md bg-pink-100 px-1.5 py-0.5 text-xs font-medium text-pink-700"
+                        className="truncate rounded-md bg-gold/20 px-1.5 py-0.5 text-xs font-medium text-gold-strong"
                         title={`${b.person.name}'s birthday`}
                       >
                         🎂 {b.person.name}
                       </div>
                     ))}
-                    {dayEvents.slice(0, 3).map((e) => {
-                      const cat = EVENT_CATEGORIES.find((c) => c.value === e.category)
-                      return (
-                        <button
-                          key={e.id}
-                          onClick={(ev) => {
-                            ev.stopPropagation()
-                            setEditing(e)
-                          }}
-                          className="truncate rounded-md px-1.5 py-0.5 text-left text-xs font-medium text-white"
-                          style={{ backgroundColor: cat?.color ?? '#64748b' }}
-                          title={e.title}
-                        >
-                          {e.title}
-                        </button>
-                      )
-                    })}
+                    {dayEvents.slice(0, 3).map((e) => (
+                      <button
+                        key={e.key}
+                        onClick={(ev) => {
+                          ev.stopPropagation()
+                          const original = events.find((x) => x.id === e.id)
+                          if (original) setEditing(original)
+                        }}
+                        className="truncate rounded-md px-1.5 py-0.5 text-left text-xs font-medium text-white"
+                        style={{ backgroundColor: e.color }}
+                        title={tooltip(e)}
+                      >
+                        {e.title}
+                      </button>
+                    ))}
                     {dayEvents.length > 3 && (
-                      <span className="px-1 text-xs text-cream/50">
-                        +{dayEvents.length - 3} more
-                      </span>
+                      <span className="px-1 text-xs text-cream/40">+{dayEvents.length - 3} more</span>
                     )}
                   </div>
                 </div>
@@ -161,6 +229,8 @@ export default function CalendarPage() {
         <EventModal
           initialDate={modalDate ?? undefined}
           event={editing}
+          people={people}
+          allowRecurrence
           onClose={() => {
             setModalDate(null)
             setEditing(null)

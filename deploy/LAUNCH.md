@@ -31,9 +31,9 @@ do this step from **home Wi-Fi or a phone hotspot**.
 
 1. Go to https://app.nhost.io → your project (`dbugtcbbuhghnrntct`, eu-central-1).
 2. Sidebar → **Hasura** (opens `https://dbugtcbbuhghnrntct.eu-central-1.nhost.app/console`).
-3. **SQL** tab → paste the full contents of
-   `nhost/migrations/default/20260101000000_family_planner/up.sql` → **Run**.
-   Expect 4 × "success" (events, people, gifts, gift_budgets).
+3. **SQL** tab → paste and run **both** migrations, in order:
+   - `nhost/migrations/default/20260101000000_family_planner/up.sql` (4 tables)
+   - `nhost/migrations/default/20260102000000_events_v2/up.sql` (events v2: gift, member_ids, responsible, recurrence, parent_id, occurrence_date)
 4. **DATA** tab → `public` schema → click **Track all** (tracks the 4 tables;
    relationships `gifts.person`, `gift_budgets.person`, `people.gifts` appear automatically).
 5. For **each** of the 4 tables → **Permissions** tab → role `user`:

@@ -12,6 +12,12 @@ subscription EventsSub {
     end
     all_day
     category
+    gift
+    member_ids
+    responsible
+    recurrence
+    parent_id
+    occurrence_date
     created_at
   }
 }`

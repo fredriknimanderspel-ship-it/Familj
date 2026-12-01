@@ -1,5 +1,6 @@
 import { nhost } from './nhost'
 import type { EventCategory, GiftStatus } from './types'
+import type { Holiday } from './swedishHolidays'
 
 export interface EventInput {
   title: string
@@ -8,6 +9,12 @@ export interface EventInput {
   end: string | null
   all_day: boolean
   category: EventCategory
+  gift: boolean
+  member_ids: string[]
+  responsible: string | null
+  recurrence: string | null
+  parent_id: string | null
+  occurrence_date: string | null
 }
 
 export interface PersonInput {
@@ -53,6 +60,93 @@ export const saveEvent = (id: string | null, d: EventInput) =>
 
 export const deleteEvent = (id: string) =>
   mutate(`mutation DeleteEvent($id: uuid!) { delete_events_by_pk(id: $id) { id } }`, { id })
+
+/** Sunday before a given ISO date (for gift reminders). */
+export function sundayBefore(isoDate: string): string {
+  const d = new Date(isoDate)
+  const day = d.getDay() // 0=Sun
+  const diff = day === 0 ? 7 : day // if event is on Sunday, reminder the Sunday before (7 days back)
+  const sunday = new Date(d)
+  sunday.setDate(d.getDate() - diff)
+  sunday.setHours(10, 0, 0, 0)
+  return sunday.toISOString()
+}
+
+/** Insert a gift-reminder event on the Sunday before the given event. */
+export const addGiftReminder = (eventTitle: string, eventStartIso: string) =>
+  mutate(
+    `mutation InsertEvent($object: events_insert_input!) {
+      insert_events_one(object: $object) { id }
+    }`,
+    {
+      object: {
+        title: `🎁 Gift reminder: ${eventTitle}`,
+        description: `Buy a gift for “${eventTitle}” — it's this Sunday before the event.`,
+        start: sundayBefore(eventStartIso),
+        end: null,
+        all_day: false,
+        category: 'holiday',
+        gift: false,
+        member_ids: [],
+        responsible: null,
+        recurrence: null,
+        parent_id: null,
+        occurrence_date: null,
+      },
+    },
+  )
+
+/** Insert Swedish holidays as all-day events, skipping ones already on the calendar. */
+export const addHolidaysToCalendar = (holidays: Holiday[], existing: { title: string; start: string }[]) => {
+  const existingKeys = new Set(existing.map((e) => `${e.title}|${e.start.slice(0, 10)}`))
+  const toInsert = holidays.filter((h) => !existingKeys.has(`🇸🇪 ${h.name}|${h.date}`))
+  return Promise.all(
+    toInsert.map((h) =>
+      mutate(
+        `mutation InsertEvent($object: events_insert_input!) {
+          insert_events_one(object: $object) { id }
+        }`,
+        {
+          object: {
+            title: `🇸🇪 ${h.name}${h.redDay ? ' (röd dag)' : ''}`,
+            description: h.redDay ? 'Röd dag — ledig i Sverige.' : 'Svensk högtidsdag/firande.',
+            start: `${h.date}T00:00:00.000Z`,
+            end: null,
+            all_day: true,
+            category: 'holiday',
+            gift: false,
+            member_ids: [],
+            responsible: null,
+            recurrence: null,
+            parent_id: null,
+            occurrence_date: null,
+          },
+        },
+      ),
+    ),
+  )
+}
+
+/** Create an override for a single occurrence of a recurring event. */
+export const createOccurrenceOverride = (
+  parentId: string,
+  occurrenceDate: string,
+  d: EventInput,
+) =>
+  mutate(
+    `mutation InsertEvent($object: events_insert_input!) {
+      insert_events_one(object: $object) { id }
+    }`,
+    {
+      object: {
+        ...d,
+        parent_id: parentId,
+        occurrence_date: occurrenceDate,
+        recurrence: null, // overrides are one-off
+        gift: false,
+      },
+    },
+  )
 
 export const savePerson = (id: string | null, d: PersonInput) =>
   id

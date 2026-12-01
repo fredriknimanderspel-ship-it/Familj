@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
+  CalendarClock,
   CalendarDays,
   Cake,
   Gift,
@@ -12,6 +13,7 @@ import crest from '../assets/crest.png'
 const NAV = [
   { to: '/', label: 'Dashboard', icon: Home },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+  { to: '/events', label: 'Events', icon: CalendarClock },
   { to: '/birthdays', label: 'Birthdays', icon: Cake },
   { to: '/gifts', label: 'Gifts', icon: Gift },
 ]

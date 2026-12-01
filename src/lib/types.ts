@@ -9,6 +9,12 @@ export interface FamilyEvent {
   end: string | null
   all_day: boolean
   category: EventCategory
+  gift: boolean
+  member_ids: string[]
+  responsible: string | null
+  recurrence: string | null // JSON RecurrenceRule; null = one-off
+  parent_id: string | null // set on single-occurrence overrides
+  occurrence_date: string | null
   created_at: string
 }
 

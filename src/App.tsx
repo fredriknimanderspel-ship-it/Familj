@@ -4,6 +4,7 @@ import Layout from './components/Layout'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import CalendarPage from './pages/CalendarPage'
+import EventsPage from './pages/Events'
 import Birthdays from './pages/Birthdays'
 import Gifts from './pages/Gifts'
 
@@ -35,6 +36,7 @@ export default function App() {
           >
             <Route path="/" element={<Dashboard />} />
             <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/events" element={<EventsPage />} />
             <Route path="/birthdays" element={<Birthdays />} />
             <Route path="/gifts" element={<Gifts />} />
             <Route path="*" element={<Navigate to="/" replace />} />
