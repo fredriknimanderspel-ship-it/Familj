@@ -6,6 +6,7 @@ import {
   useSignOut,
   useUserData,
 } from '@nhost/react'
+import { nhost } from '../lib/nhost'
 
 interface AuthResult {
   error: string | null
@@ -41,7 +42,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStuck(false)
       return
     }
-    const t = setTimeout(() => setStuck(true), 6000)
+    const t = setTimeout(async () => {
+      setStuck(true)
+      // Last resort: a valid session may exist even though init hung —
+      // try to restore it from the stored refresh token.
+      try {
+        await nhost.auth.refreshSession()
+      } catch {
+        /* ignore — stays signed out */
+      }
+    }, 6000)
     return () => clearTimeout(t)
   }, [isLoading])
   const userData = useUserData()
@@ -51,10 +61,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string): Promise<AuthResult> => {
     const res = await signInEmailPassword(email, password)
-    return {
-      error: res.error ? errorMessage(res.error) : null,
-      needsEmailVerification: !!res.needsEmailVerification,
+    if (res.error) {
+      const msg = errorMessage(res.error)
+      // "already signed in": a valid session exists (e.g. init timed out but
+      // the refresh token is still good) — restore it instead of erroring.
+      if (/already/i.test(msg)) {
+        try {
+          const refreshed = await nhost.auth.refreshSession()
+          if (!refreshed.error && refreshed.session) {
+            return { error: null, needsEmailVerification: false }
+          }
+        } catch {
+          /* fall through to the original error */
+        }
+      }
+      return { error: msg, needsEmailVerification: !!res.needsEmailVerification }
     }
+    return { error: null, needsEmailVerification: !!res.needsEmailVerification }
   }
 
   const signUp = async (email: string, password: string): Promise<AuthResult> => {
