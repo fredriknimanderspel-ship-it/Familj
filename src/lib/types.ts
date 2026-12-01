@@ -1,0 +1,61 @@
+export type EventCategory = 'family' | 'birthday' | 'holiday' | 'work' | 'other'
+
+export interface FamilyEvent {
+  id: string
+  user_id: string | null
+  title: string
+  description: string
+  start: string // ISO timestamp
+  end: string | null
+  all_day: boolean
+  category: EventCategory
+  created_at: string
+}
+
+export interface Person {
+  id: string
+  user_id: string | null
+  name: string
+  birth_date: string // YYYY-MM-DD
+  relation: string
+  notes: string
+  created_at: string
+}
+
+export type GiftStatus = 'idea' | 'ordered' | 'bought' | 'wrapped'
+
+export interface Gift {
+  id: string
+  user_id: string | null
+  person_id: string
+  year: number
+  title: string
+  link: string
+  price: number
+  currency: string
+  status: GiftStatus
+  notes: string
+  created_at: string
+}
+
+export interface GiftBudget {
+  id: string
+  person_id: string
+  year: number
+  amount: number
+}
+
+export const EVENT_CATEGORIES: { value: EventCategory; label: string; color: string }[] = [
+  { value: 'family', label: 'Family', color: '#8b5cf6' },
+  { value: 'birthday', label: 'Birthday', color: '#ec4899' },
+  { value: 'holiday', label: 'Holiday', color: '#dc2626' },
+  { value: 'work', label: 'Work', color: '#0ea5e9' },
+  { value: 'other', label: 'Other', color: '#64748b' },
+]
+
+export const GIFT_STATUSES: { value: GiftStatus; label: string }[] = [
+  { value: 'idea', label: 'Idea' },
+  { value: 'ordered', label: 'Ordered' },
+  { value: 'bought', label: 'Bought' },
+  { value: 'wrapped', label: 'Wrapped' },
+]

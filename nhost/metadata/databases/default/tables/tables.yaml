@@ -1,0 +1,124 @@
+# Hasura table tracking + permissions for the FamilyPlanner tables.
+#
+# Semantics: any signed-in user (role "user", Nhost's default role) has full
+# access to all rows — it's a shared family space. On insert, user_id is set
+# automatically from the JWT claim x-hasura-user-id.
+
+- table:
+    name: events
+    schema: public
+  insert_permissions:
+    - role: user
+      permission:
+        check: {}
+        set:
+          user_id: x-hasura-user-id
+  select_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  update_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  delete_permissions:
+    - role: user
+      permission:
+        filter: {}
+
+- table:
+    name: people
+    schema: public
+  array_relationships:
+    - name: gifts
+      using:
+        foreign_key_constraint_on:
+          column: person_id
+          table:
+            name: gifts
+            schema: public
+    - name: gift_budgets
+      using:
+        foreign_key_constraint_on:
+          column: person_id
+          table:
+            name: gift_budgets
+            schema: public
+  insert_permissions:
+    - role: user
+      permission:
+        check: {}
+        set:
+          user_id: x-hasura-user-id
+  select_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  update_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  delete_permissions:
+    - role: user
+      permission:
+        filter: {}
+
+- table:
+    name: gifts
+    schema: public
+  object_relationships:
+    - name: person
+      using:
+        foreign_key_constraint_on: person_id
+  insert_permissions:
+    - role: user
+      permission:
+        check: {}
+        set:
+          user_id: x-hasura-user-id
+  select_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  update_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  delete_permissions:
+    - role: user
+      permission:
+        filter: {}
+
+- table:
+    name: gift_budgets
+    schema: public
+  object_relationships:
+    - name: person
+      using:
+        foreign_key_constraint_on: person_id
+  insert_permissions:
+    - role: user
+      permission:
+        check: {}
+        set:
+          user_id: x-hasura-user-id
+  select_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  update_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  delete_permissions:
+    - role: user
+      permission:
+        filter: {}

@@ -1,0 +1,12 @@
+# Nhost project configuration.
+#
+# Apply this project's migrations + metadata to your Nhost project with:
+#   npx nhost login
+#   npx nhost link        # or: npx nhost init --remote <subdomain> <region>
+#   npx nhost up          # run from this folder
+#
+# Alternatively, do the same in the Nhost Console UI:
+#   1. SQL Editor: run nhost/migrations/default/20260101000000_family_planner/up.sql
+#   2. Hasura Console -> Data: track the 4 tables, then for each table set
+#      permissions for role "user" (select/insert/update/delete, filter {}),
+#      with insert "set" user_id = x-hasura-user-id.
