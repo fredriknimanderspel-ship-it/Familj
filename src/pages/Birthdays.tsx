@@ -225,9 +225,16 @@ function PersonModal({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !birthDate) return
-    setBusy(true)
     setErr(null)
+    if (!name.trim()) {
+      setErr('Enter a name first.')
+      return
+    }
+    if (!birthDate) {
+      setErr('Enter a valid birth date as YYYYMMDD — e.g. 19900515 for 15 May 1990.')
+      return
+    }
+    setBusy(true)
     try {
       await onSave({ name: name.trim(), birth_date: birthDate, relation: relation.trim(), notes: notes.trim() })
       setBusy(false)
