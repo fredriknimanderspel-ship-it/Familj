@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Eraser, ListTodo, Plus, Trash2 } from 'lucide-react'
 import { useTodos } from '../lib/hooks'
+import { errText } from '../lib/util'
 import { addTodo, clearDoneTodos, deleteTodo, toggleTodo } from '../lib/api'
 
 export default function TodosPage() {
@@ -26,7 +27,7 @@ export default function TodosPage() {
     try {
       await fn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(errText(e))
     }
   }
 

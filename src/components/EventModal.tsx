@@ -7,6 +7,7 @@ import { toLocalInputValue } from '../lib/dates'
 import DateInput from './DateInput'
 import { parseRecurrence, serializeRecurrence, type RecurrenceFreq, type RecurrenceRule } from '../lib/recurrence'
 import type { EventInput } from '../lib/api'
+import { errText } from '../lib/util'
 
 interface Props {
   initialDate?: Date
@@ -133,7 +134,7 @@ export default function EventModal({
       onClose()
     } catch (e) {
       setBusy(false)
-      setErr(e instanceof Error ? e.message : String(e))
+      setErr(errText(e))
     }
   }
 

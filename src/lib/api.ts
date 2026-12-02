@@ -1,4 +1,5 @@
 import { nhost } from './nhost'
+import { errText } from './util'
 import type { EventCategory, GiftStatus, SecretItem } from './types'
 import type { Holiday } from './swedishHolidays'
 
@@ -47,8 +48,7 @@ async function mutate<T = unknown>(doc: string, variables?: Record<string, unkno
   // which makes Hasura fail with "expecting a value for non-nullable variable".
   const res = await nhost.graphql.request<T>(doc, variables ?? {})
   if (res.error) {
-    const e = res.error as { message?: unknown }
-    throw new Error(typeof e.message === 'string' ? e.message : JSON.stringify(e.message))
+    throw new Error(errText(res.error))
   }
   return res.data
 }

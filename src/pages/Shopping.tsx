@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Eraser, Pin, PinOff, Plus, ShoppingCart, Trash2 } from 'lucide-react'
 import { useShopping } from '../lib/hooks'
+import { errText } from '../lib/util'
 import {
   addShoppingItem,
   clearBoughtShoppingItems,
@@ -40,7 +41,7 @@ export default function ShoppingPage() {
     try {
       await fn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(errText(e))
     }
   }
 

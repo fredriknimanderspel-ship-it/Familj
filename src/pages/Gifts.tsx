@@ -20,6 +20,7 @@ import {
   type GiftInput,
 } from '../lib/api'
 import { christmasYear, daysUntilChristmas } from '../lib/dates'
+import { errText } from '../lib/util'
 import { GIFT_STATUSES, type Gift, type GiftStatus } from '../lib/types'
 
 const STATUS_STYLES: Record<GiftStatus, string> = {
@@ -34,6 +35,16 @@ export default function Gifts() {
   const { people } = usePeople()
   const { gifts, budgets, loading } = useGifts(year)
   const [addingFor, setAddingFor] = useState<string | 'other' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setError(null)
+    try {
+      await fn()
+    } catch (e) {
+      setError(errText(e))
+    }
+  }
   // Which people get a gift card on this page (persisted locally)
   const [hidden, setHidden] = useState<string[]>(() => {
     try {
@@ -70,16 +81,18 @@ export default function Gifts() {
   }
 
   const handleUpdateStatus = async (gift: Gift, status: GiftStatus) => {
-    await updateGiftStatus(gift.id, status)
+    await run(() => updateGiftStatus(gift.id, status))
   }
 
   const handleDeleteGift = async (id: string) => {
-    await apiDeleteGift(id)
+    await run(() => apiDeleteGift(id))
   }
 
   const handleAddGift = async (personId: string | null, data: GiftInput) => {
-    await apiAddGift(personId, year, data)
-    setAddingFor(null)
+    await run(async () => {
+      await apiAddGift(personId, year, data)
+      setAddingFor(null)
+    })
   }
 
   const peopleSorted = useMemo(
@@ -136,6 +149,12 @@ export default function Gifts() {
         <SummaryCard label="Planned spending" value={`${totalSpent.toFixed(0)} SEK`} />
         <SummaryCard label="Gifts wrapped" value={`${wrappedCount} / ${gifts.length}`} />
       </div>
+
+      {error && (
+        <div className="mb-4 rounded-lg border border-red-400/50 bg-red-500/10 px-4 py-2 text-sm text-red-300">
+          {error}
+        </div>
+      )}
 
       {loading && <p className="text-sm text-cream/50">Loading gifts…</p>}
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useAccessToken } from '@nhost/react'
 import { createClient as createWsClient } from 'graphql-ws'
 import { nhost } from './nhost'
+import { errText } from './util'
 
 /** Global listeners notified with the latest GraphQL query error (for the UI banner). */
 type ErrListener = (msg: string | null) => void
@@ -14,15 +15,6 @@ export function onQueryError(fn: ErrListener) {
 }
 function notifyQueryError(msg: string | null) {
   errListeners.forEach((f) => f(msg))
-}
-
-const errText = (e: unknown): string => {
-  if (e && typeof e === 'object' && 'message' in e) {
-    const m = (e as { message: unknown }).message
-    if (Array.isArray(m)) return m.map((x) => (x?.message ?? JSON.stringify(x))).join('; ')
-    return typeof m === 'string' ? m : JSON.stringify(m)
-  }
-  return String(e)
 }
 
 /**

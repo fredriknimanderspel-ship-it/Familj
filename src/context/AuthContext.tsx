@@ -7,6 +7,7 @@ import {
   useUserData,
 } from '@nhost/react'
 import { nhost } from '../lib/nhost'
+import { errText } from '../lib/util'
 
 interface AuthResult {
   error: string | null
@@ -36,11 +37,7 @@ function clearLocalSession() {
 }
 
 function errorMessage(e: unknown): string {
-  if (e && typeof e === 'object' && 'message' in e) {
-    const m = (e as { message: unknown }).message
-    return typeof m === 'string' ? m : JSON.stringify(m)
-  }
-  return String(e)
+  return errText(e)
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
