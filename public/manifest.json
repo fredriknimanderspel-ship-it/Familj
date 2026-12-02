@@ -1,6 +1,7 @@
 {
   "name": "Nimander Family Planner",
   "short_name": "Nimander",
+  "id": "https://nimander.se/",
   "description": "Nimander family planner — calendar, events, birthdays, gifts, shopping and more.",
   "start_url": "/",
   "scope": "/",
