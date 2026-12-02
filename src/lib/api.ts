@@ -30,6 +30,7 @@ export interface GiftInput {
   link: string
   price: number
   notes: string
+  buyer: string
 }
 
 export interface SecretInput {
@@ -191,6 +192,7 @@ export const addGift = (personId: string | null, year: number, d: GiftInput) =>
         link: d.link,
         price: d.price,
         notes: d.notes,
+        buyer: d.buyer,
         status: 'idea',
         currency: 'SEK',
       },
@@ -203,6 +205,14 @@ export const updateGiftStatus = (id: string, status: GiftStatus) =>
       update_gifts_by_pk(pk_columns: { id: $id }, _set: { status: $status }) { id }
     }`,
     { id, status },
+  )
+
+export const updateGiftBuyer = (id: string, buyer: string) =>
+  mutate(
+    `mutation UpdateGiftBuyer($id: uuid!, $buyer: String!) {
+      update_gifts_by_pk(pk_columns: { id: $id }, _set: { buyer: $buyer }) { id }
+    }`,
+    { id, buyer },
   )
 
 export const deleteGift = (id: string) =>
@@ -241,6 +251,35 @@ export const clearBoughtShoppingItems = (ids: string[]) =>
   mutate(
     `mutation DeleteBought($ids: [uuid!]!) {
       delete_shopping_items(where: { id: { _in: $ids }, pinned: { _eq: false } }) { affected_rows }
+    }`,
+    { ids },
+  )
+
+// ── App to-do list (shared) ──────────────────────────────────────
+
+export const addTodo = (text: string) =>
+  mutate(
+    `mutation InsertTodo($object: todos_insert_input!) {
+      insert_todos_one(object: $object) { id }
+    }`,
+    { object: { text, done: false } },
+  )
+
+export const toggleTodo = (id: string, done: boolean) =>
+  mutate(
+    `mutation UpdateTodo($id: uuid!, $done: Boolean!) {
+      update_todos_by_pk(pk_columns: { id: $id }, _set: { done: $done }) { id }
+    }`,
+    { id, done },
+  )
+
+export const deleteTodo = (id: string) =>
+  mutate(`mutation DeleteTodo($id: uuid!) { delete_todos_by_pk(id: $id) { id } }`, { id })
+
+export const clearDoneTodos = (ids: string[]) =>
+  mutate(
+    `mutation DeleteDone($ids: [uuid!]!) {
+      delete_todos(where: { id: { _in: $ids }, done: { _eq: true } }) { affected_rows }
     }`,
     { ids },
   )

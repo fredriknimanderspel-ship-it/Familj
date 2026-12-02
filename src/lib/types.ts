@@ -52,6 +52,7 @@ export interface Gift {
   currency: string
   status: GiftStatus
   notes: string
+  buyer: string
   created_at: string
 }
 
@@ -60,6 +61,14 @@ export interface GiftBudget {
   person_id: string
   year: number
   amount: number
+}
+
+export interface Todo {
+  id: string
+  user_id: string | null
+  text: string
+  done: boolean
+  created_at: string
 }
 
 /** Private per-user list (secret_items) — only visible to its owner. */

@@ -6,6 +6,7 @@ import {
   Cake,
   Gift,
   Home,
+  ListTodo,
   Lock,
   LogOut,
   ShoppingCart,
@@ -21,6 +22,7 @@ const NAV = [
   { to: '/birthdays', label: 'Birthdays', icon: Cake },
   { to: '/gifts', label: 'Gifts', icon: Gift },
   { to: '/shopping', label: 'Shopping', icon: ShoppingCart },
+  { to: '/todos', label: 'To-do', icon: ListTodo },
   { to: '/secret', label: 'Secret', icon: Lock },
 ]
 

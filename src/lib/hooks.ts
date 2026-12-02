@@ -1,5 +1,5 @@
 import { useLiveQuery } from './useLiveQuery'
-import type { FamilyEvent, Gift, GiftBudget, Person, SecretItem, ShoppingItem } from './types'
+import type { FamilyEvent, Gift, GiftBudget, Person, SecretItem, ShoppingItem, Todo } from './types'
 
 const EVENTS_SUB = `
 subscription EventsSub {
@@ -49,6 +49,7 @@ subscription GiftsSub($year: Int!) {
     currency
     status
     notes
+    buyer
     created_at
   }
   gift_budgets(where: { year: { _eq: $year } }) {
@@ -92,6 +93,23 @@ subscription SecretSub {
     created_at
   }
 }`
+
+const TODOS_SUB = `
+subscription TodosSub {
+  todos(order_by: { created_at: asc }) {
+    id
+    user_id
+    text
+    done
+    created_at
+  }
+}`
+
+/** Shared app to-do list, live-synced between both partners. */
+export function useTodos() {
+  const { data, loading, error } = useLiveQuery<{ todos: Todo[] }>(TODOS_SUB)
+  return { todos: data?.todos ?? [], loading, error }
+}
 
 /** Private per-user secret list (row-level security keeps it per-owner). */
 export function useSecret() {

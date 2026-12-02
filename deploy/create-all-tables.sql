@@ -87,3 +87,16 @@ alter table public.shopping_items
 -- 6) people flagged as selectable "responsible" (pinned to top of Birthdays list)
 alter table public.people
   add column if not exists responsible boolean not null default false;
+
+-- 7) shared app to-do list
+create table if not exists public.todos (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid,
+  text text not null,
+  done boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- 8) free-text "who is buying this gift"
+alter table public.gifts
+  add column if not exists buyer text not null default '';

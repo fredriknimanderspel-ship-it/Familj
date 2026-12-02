@@ -7,6 +7,7 @@ import {
   Snowflake,
   Trash2,
   TreePine,
+  User,
   X,
 } from 'lucide-react'
 import { useGifts, usePeople } from '../lib/hooks'
@@ -14,6 +15,7 @@ import {
   addGift as apiAddGift,
   deleteGift as apiDeleteGift,
   setGiftBudget,
+  updateGiftBuyer,
   updateGiftStatus,
   type GiftInput,
 } from '../lib/api'
@@ -239,6 +241,7 @@ export default function Gifts() {
                         {Number(g.price || 0) > 0 && `${g.price} ${g.currency}`}
                         {g.notes && ` · ${g.notes}`}
                       </div>
+                      <BuyerInput gift={g} />
                     </div>
                     <select
                       value={g.status}
@@ -299,6 +302,7 @@ export default function Gifts() {
                   <div className="text-xs text-cream/60">
                     {Number(g.price || 0) > 0 && `${g.price} ${g.currency}`}
                   </div>
+                  <BuyerInput gift={g} />
                 </div>
                 <select
                   value={g.status}
@@ -342,6 +346,26 @@ export default function Gifts() {
   )
 }
 
+/** Free-text "who is buying" — inline editable, always visible on the gift row. */
+function BuyerInput({ gift }: { gift: Gift }) {
+  return (
+    <div className="mt-0.5 flex items-center gap-1 text-xs text-cream/60">
+      <User size={12} className="shrink-0 text-gold/70" />
+      <input
+        key={`${gift.id}:${gift.buyer}`}
+        defaultValue={gift.buyer}
+        placeholder="Who is buying?"
+        aria-label={`Who is buying ${gift.title}`}
+        onBlur={(e) => {
+          const v = e.target.value.trim()
+          if (v !== gift.buyer) void updateGiftBuyer(gift.id, v)
+        }}
+        className="w-full min-w-0 rounded border border-transparent bg-transparent px-1 py-0.5 text-xs text-cream/80 outline-none placeholder:text-cream/35 hover:border-gold/30 focus:border-gold"
+      />
+    </div>
+  )
+}
+
 function SummaryCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-gold/25 bg-panel p-4 shadow-sm">
@@ -362,11 +386,18 @@ function GiftForm({
   const [link, setLink] = useState('')
   const [price, setPrice] = useState('')
   const [notes, setNotes] = useState('')
+  const [buyer, setBuyer] = useState('')
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return
-    onSave({ title: title.trim(), link: link.trim(), price: Number(price || 0), notes: notes.trim() })
+    onSave({
+      title: title.trim(),
+      link: link.trim(),
+      price: Number(price || 0),
+      notes: notes.trim(),
+      buyer: buyer.trim(),
+    })
   }
 
   return (
@@ -403,12 +434,20 @@ function GiftForm({
           className="rounded-lg border border-gold/40 px-3 py-1.5 text-sm outline-none focus:border-gold"
         />
       </div>
-      <input
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        placeholder="Notes (size, color…)"
-        className="rounded-lg border border-gold/40 px-3 py-1.5 text-sm outline-none focus:border-gold"
-      />
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <input
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Notes (size, color…)"
+          className="rounded-lg border border-gold/40 px-3 py-1.5 text-sm outline-none focus:border-gold"
+        />
+        <input
+          value={buyer}
+          onChange={(e) => setBuyer(e.target.value)}
+          placeholder="Who is buying? (e.g. Fredrik)"
+          className="rounded-lg border border-gold/40 px-3 py-1.5 text-sm outline-none focus:border-gold"
+        />
+      </div>
       <button
         type="submit"
         className="rounded-lg btn-primary py-1.5 text-sm font-semibold"
