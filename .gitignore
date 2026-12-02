@@ -26,3 +26,6 @@ dist-ssr
 # local Supabase keys
 .env
 .env.local
+
+# local Nhost deploy secret (never commit)
+nhost/.jwt-secret
