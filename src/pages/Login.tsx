@@ -4,13 +4,13 @@ import { useAuth } from '../context/AuthContext'
 import crest from '../assets/crest.png'
 
 export default function Login() {
-  const { signIn, signUp, isAuthenticated } = useAuth()
+  // Sign-up is disabled server-side (Nhost Auth settings); users are added
+  // manually in the dashboard, so this page is sign-in only.
+  const { signIn, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [mode, setMode] = useState<'in' | 'up'>('in')
   const [error, setError] = useState<string | null>(null)
-  const [info, setInfo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   if (isAuthenticated) return <Navigate to="/" replace />
@@ -19,24 +19,17 @@ export default function Login() {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    setInfo(null)
-    const fn = mode === 'in' ? signIn : signUp
     let res: { error: string | null; needsEmailVerification: boolean }
     try {
-      res = await fn(email, password)
+      res = await signIn(email, password)
     } catch (err) {
       res = { error: err instanceof Error ? err.message : String(err), needsEmailVerification: false }
     }
     setBusy(false)
     if (res.error) {
       setError(res.error)
-    } else if (res.needsEmailVerification) {
-      setInfo('Account created — check your inbox to verify your email, then sign in.')
-    } else if (mode === 'in') {
-      navigate('/')
     } else {
-      setInfo('Account created — you can sign in now.')
-      setMode('in')
+      navigate('/')
     }
   }
 
@@ -70,27 +63,16 @@ export default function Login() {
               className="rounded-lg border border-gold/40 bg-ink/60 px-3 py-2.5 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-gold focus:ring-2 focus:ring-gold/30"
             />
             {error && <p className="text-sm text-red-400">{error}</p>}
-            {info && <p className="text-sm text-green-400">{info}</p>}
             <button
               type="submit"
               disabled={busy}
               className="btn-primary rounded-lg py-2.5 text-sm transition-transform disabled:opacity-50"
             >
-              {busy ? '…' : mode === 'in' ? 'Sign in' : 'Create account'}
+              {busy ? '…' : 'Sign in'}
             </button>
           </form>
           <p className="mt-4 text-center text-sm text-cream/50">
-            {mode === 'in' ? "Don't have an account? " : 'Already have an account? '}
-            <button
-              onClick={() => {
-                setMode(mode === 'in' ? 'up' : 'in')
-                setError(null)
-                setInfo(null)
-              }}
-              className="font-medium text-gold hover:underline"
-            >
-              {mode === 'in' ? 'Sign up' : 'Sign in'}
-            </button>
+            No account? Ask Fredrik to add you in the Nhost dashboard.
           </p>
         </div>
       </div>
