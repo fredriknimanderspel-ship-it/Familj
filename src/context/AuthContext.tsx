@@ -24,6 +24,17 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | undefined>(undefined)
 
+/** Remove the Nhost session keys from localStorage (stale-token recovery). */
+function clearLocalSession() {
+  for (const k of ['nhostRefreshToken', 'nhostRefreshTokenId', 'nhostRefreshTokenExpiresAt']) {
+    try {
+      localStorage.removeItem(k)
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 function errorMessage(e: unknown): string {
   if (e && typeof e === 'object' && 'message' in e) {
     const m = (e as { message: unknown }).message
@@ -47,9 +58,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Last resort: a valid session may exist even though init hung —
       // try to restore it from the stored refresh token.
       try {
-        await nhost.auth.refreshSession()
+        const r = await nhost.auth.refreshSession()
+        if (r.error) throw r.error
       } catch {
-        /* ignore — stays signed out */
+        // Stale/invalid token (e.g. issued by the old backend) — wipe the
+        // stored session so signing in starts clean instead of erroring.
+        clearLocalSession()
+        try {
+          await nhost.auth.signOut()
+        } catch {
+          /* ignore */
+        }
       }
     }, 6000)
     return () => clearTimeout(t)
@@ -75,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore — even if the server is unreachable, local state clears */
     }
+    clearLocalSession()
     try {
       const res = await signInEmailPassword(email, password)
       return {
