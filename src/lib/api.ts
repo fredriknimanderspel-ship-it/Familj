@@ -39,7 +39,11 @@ export interface SecretInput {
 }
 
 async function mutate<T = unknown>(doc: string, variables?: Record<string, unknown>): Promise<T> {
-  const res = await nhost.graphql.request<T>({ document: doc, variables })
+  // NOTE: must use the POSITIONAL form request(doc, variables).
+  // The object form request({ document, variables }) in @nhost/graphql-js@3
+  // silently drops `variables` from the HTTP body (verified on the wire),
+  // which makes Hasura fail with "expecting a value for non-nullable variable".
+  const res = await nhost.graphql.request<T>(doc, variables ?? {})
   if (res.error) {
     const e = res.error as { message?: unknown }
     throw new Error(typeof e.message === 'string' ? e.message : JSON.stringify(e.message))

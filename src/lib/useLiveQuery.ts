@@ -26,7 +26,8 @@ export function useLiveQuery<T>(
     const queryDoc = subscriptionDoc.replace(/^\s*subscription/, 'query')
     const load = async () => {
       try {
-        const res = await nhost.graphql.request<T>({ document: queryDoc, variables: vars })
+        // Positional form — the object form drops `variables` (see api.ts).
+        const res = await nhost.graphql.request<T>(queryDoc, vars ?? {})
         if (cancelled) return
         if (res.data) setData(res.data)
         if (res.error) console.error('[nhost]', res.error)
