@@ -63,6 +63,13 @@ export interface GiftBudget {
   amount: number
 }
 
+export interface PushSubscription {
+  id: string
+  user_id: string | null
+  endpoint: string
+  created_at: string
+}
+
 export type RecipeType = 'weekday' | 'cooking' | 'festive'
 
 export interface Recipe {

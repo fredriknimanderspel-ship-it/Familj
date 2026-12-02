@@ -255,6 +255,27 @@ export const clearBoughtShoppingItems = (ids: string[]) =>
     { ids },
   )
 
+// ── Push subscriptions ───────────────────────────────────────────
+
+export const savePushSubscription = (endpoint: string, p256dh: string, auth: string) =>
+  mutate(
+    `mutation UpsertPushSub($object: push_subscriptions_insert_input!) {
+      insert_push_subscriptions_one(
+        object: $object
+        on_conflict: { constraint: push_subscriptions_endpoint_key, update_columns: [p256dh, auth, user_id] }
+      ) { id }
+    }`,
+    { object: { endpoint, p256dh, auth } },
+  )
+
+export const deletePushSubscription = (endpoint: string) =>
+  mutate(
+    `mutation DeletePushSub($endpoint: String!) {
+      delete_push_subscriptions(where: { endpoint: { _eq: $endpoint } }) { affected_rows }
+    }`,
+    { endpoint },
+  )
+
 // ── Recipes (shared) ─────────────────────────────────────────────
 
 export interface RecipeInput {

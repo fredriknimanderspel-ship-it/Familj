@@ -1,5 +1,5 @@
 import { useLiveQuery } from './useLiveQuery'
-import type { FamilyEvent, Gift, GiftBudget, Person, Recipe, SecretItem, ShoppingItem, Todo } from './types'
+import type { FamilyEvent, Gift, GiftBudget, Person, PushSubscription, Recipe, SecretItem, ShoppingItem, Todo } from './types'
 
 const EVENTS_SUB = `
 subscription EventsSub {
@@ -104,6 +104,22 @@ subscription TodosSub {
     created_at
   }
 }`
+
+const PUSH_SUBS_SUB = `
+subscription PushSubsSub {
+  push_subscriptions(order_by: { created_at: desc }) {
+    id
+    user_id
+    endpoint
+    created_at
+  }
+}`
+
+/** This user's own push subscriptions (row-level filtered by Hasura). */
+export function useMyPushSubscriptions() {
+  const { data, loading, error } = useLiveQuery<{ push_subscriptions: PushSubscription[] }>(PUSH_SUBS_SUB)
+  return { subs: data?.push_subscriptions ?? [], loading, error }
+}
 
 const RECIPES_SUB = `
 subscription RecipesSub {

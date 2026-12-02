@@ -1,14 +1,19 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { format, isSameDay, parseISO } from 'date-fns'
-import { Cake, CalendarDays, Gift } from 'lucide-react'
-import { useEvents, useGifts, usePeople } from '../lib/hooks'
+import { Bell, Cake, CalendarDays, Gift } from 'lucide-react'
+import { useEvents, useGifts, useMyPushSubscriptions, usePeople } from '../lib/hooks'
 import { EVENT_CATEGORIES } from '../lib/types'
 import { ageOn, christmasYear, daysUntil, daysUntilChristmas, fmtTime, nextBirthday } from '../lib/dates'
+import { pushSupported, subscribePush, unsubscribePush } from '../lib/push'
+import { errText } from '../lib/util'
 
 export default function Dashboard() {
   const { events } = useEvents()
   const { people } = usePeople()
+  const { subs } = useMyPushSubscriptions()
+  const [pushBusy, setPushBusy] = useState(false)
+  const [pushMsg, setPushMsg] = useState<string | null>(null)
   const year = christmasYear()
   const { gifts } = useGifts(year)
 
@@ -32,6 +37,30 @@ export default function Dashboard() {
   const xmasDays = daysUntilChristmas()
   const wrapped = gifts.filter((g) => g.status === 'wrapped').length
   const total = gifts.length
+
+  const pushEnabled = subs.length > 0
+  const enablePush = async () => {
+    setPushMsg(null)
+    setPushBusy(true)
+    try {
+      await subscribePush()
+    } catch (e) {
+      setPushMsg(errText(e))
+    } finally {
+      setPushBusy(false)
+    }
+  }
+  const disablePush = async () => {
+    setPushMsg(null)
+    setPushBusy(true)
+    try {
+      for (const s of subs) await unsubscribePush(s.endpoint)
+    } catch (e) {
+      setPushMsg(errText(e))
+    } finally {
+      setPushBusy(false)
+    }
+  }
 
   return (
     <div>
@@ -155,6 +184,43 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Push notifications */}
+        <section className="rounded-2xl border border-gold/25 bg-panel p-5 shadow-sm lg:col-span-2">
+          <h2 className="mb-2 flex items-center gap-2 text-lg font-semibold text-cream">
+            <Bell size={20} className="text-gold" /> Push notifications
+          </h2>
+          <p className="mb-3 text-sm text-cream/60">
+            Get a notification on this device when the other person adds an event, gift, shopping item,
+            to-do or recipe. On iPhone: first add nimander.se to your home screen (Safari → Share → Add to
+            Home Screen, iOS 16.4+), then enable below.
+          </p>
+          {pushMsg && (
+            <p className="mb-2 rounded-lg border border-red-400/50 bg-red-500/10 px-3 py-1.5 text-sm text-red-300">
+              {pushMsg}
+            </p>
+          )}
+          {!pushSupported() && (
+            <p className="mb-2 text-sm text-amber-300">
+              This browser does not support web push. On iPhone, install the site to your home screen first.
+            </p>
+          )}
+          <button
+            disabled={pushBusy || !pushSupported()}
+            onClick={pushEnabled ? disablePush : enablePush}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50 ${
+              pushEnabled
+                ? 'border border-gold/40 text-cream/80 hover:bg-panel2'
+                : 'btn-primary'
+            }`}
+          >
+            {pushBusy
+              ? 'Working…'
+              : pushEnabled
+                ? `Enabled on this device (${subs.length}) — tap to disable`
+                : 'Enable notifications on this device'}
+          </button>
         </section>
       </div>
     </div>

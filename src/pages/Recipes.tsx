@@ -8,6 +8,8 @@ import {
   type RecipeInput,
 } from '../lib/api'
 import { errText } from '../lib/util'
+import { notify } from '../lib/push'
+import { useAuth } from '../context/AuthContext'
 import type { Recipe, RecipeType } from '../lib/types'
 
 const TYPES: { value: RecipeType; label: string }[] = [
@@ -26,6 +28,7 @@ const typeLabel = (t: RecipeType) => TYPES.find((x) => x.value === t)?.label ?? 
 
 export default function RecipesPage() {
   const { recipes, loading } = useRecipes()
+  const { user } = useAuth()
   const [editing, setEditing] = useState<Recipe | 'new' | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Which types are visible (persisted locally)
@@ -60,6 +63,7 @@ export default function RecipesPage() {
     await run(async () => {
       if (editing && editing !== 'new') await updateRecipe(editing.id, d)
       else await addRecipe(d)
+      void notify(editing && editing !== 'new' ? 'Recipe updated' : 'New recipe', d.name, user?.id)
       setEditing(null)
     })
   }

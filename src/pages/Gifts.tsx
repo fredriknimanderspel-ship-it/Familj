@@ -21,6 +21,8 @@ import {
 } from '../lib/api'
 import { christmasYear, daysUntilChristmas } from '../lib/dates'
 import { errText } from '../lib/util'
+import { notify } from '../lib/push'
+import { useAuth } from '../context/AuthContext'
 import { GIFT_STATUSES, type Gift, type GiftStatus } from '../lib/types'
 
 const STATUS_STYLES: Record<GiftStatus, string> = {
@@ -32,6 +34,7 @@ const STATUS_STYLES: Record<GiftStatus, string> = {
 
 export default function Gifts() {
   const [year, setYear] = useState(christmasYear())
+  const { user } = useAuth()
   const { people } = usePeople()
   const { gifts, budgets, loading } = useGifts(year)
   const [addingFor, setAddingFor] = useState<string | 'other' | null>(null)
@@ -91,6 +94,7 @@ export default function Gifts() {
   const handleAddGift = async (personId: string | null, data: GiftInput) => {
     await run(async () => {
       await apiAddGift(personId, year, data)
+      void notify('New gift idea', data.title, user?.id)
       setAddingFor(null)
     })
   }

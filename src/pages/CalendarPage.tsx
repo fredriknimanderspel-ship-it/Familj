@@ -18,6 +18,8 @@ import { generateOccurrences, parseRecurrence } from '../lib/recurrence'
 import { colorForName } from '../lib/util'
 import { swedishHolidays } from '../lib/swedishHolidays'
 import { swedishNamedays, namedayMatches } from '../lib/swedishNamedays'
+import { notify } from '../lib/push'
+import { useAuth } from '../context/AuthContext'
 import EventModal from '../components/EventModal'
 
 interface DisplayEvent {
@@ -47,6 +49,7 @@ const DAY_END_MIN = 24 * 60
 export default function CalendarPage() {
   const { events, loading } = useEvents()
   const { people } = usePeople()
+  const { user } = useAuth()
   const [view, setView] = useState<View>('month')
   const [cursor, setCursor] = useState(() => {
     const n = new Date()
@@ -191,6 +194,7 @@ export default function CalendarPage() {
     if (!editing && data.gift && !data.recurrence) {
       await addGiftReminder(data.title, data.start)
     }
+    void notify(editing ? 'Event updated' : 'New event', `${data.title} · ${format(parseISO(data.start), 'd MMM HH:mm')}`, user?.id)
   }
 
   const tooltip = (e: DisplayEvent) =>

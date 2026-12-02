@@ -2,10 +2,13 @@ import { useMemo, useState } from 'react'
 import { Eraser, ListTodo, Plus, Trash2 } from 'lucide-react'
 import { useTodos } from '../lib/hooks'
 import { errText } from '../lib/util'
+import { notify } from '../lib/push'
+import { useAuth } from '../context/AuthContext'
 import { addTodo, clearDoneTodos, deleteTodo, toggleTodo } from '../lib/api'
 
 export default function TodosPage() {
   const { todos, loading } = useTodos()
+  const { user } = useAuth()
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -37,6 +40,7 @@ export default function TodosPage() {
     setBusy(true)
     await run(async () => {
       await addTodo(text.trim())
+      void notify('To-do added', text.trim(), user?.id)
       setText('')
     })
     setBusy(false)

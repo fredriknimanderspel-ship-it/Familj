@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { Eraser, Pin, PinOff, Plus, ShoppingCart, Trash2 } from 'lucide-react'
 import { useShopping } from '../lib/hooks'
 import { errText } from '../lib/util'
+import { notify } from '../lib/push'
+import { useAuth } from '../context/AuthContext'
 import {
   addShoppingItem,
   clearBoughtShoppingItems,
@@ -12,6 +14,7 @@ import {
 
 export default function ShoppingPage() {
   const { items, loading } = useShopping()
+  const { user } = useAuth()
   const [item, setItem] = useState('')
   const [amount, setAmount] = useState('')
   const [busy, setBusy] = useState(false)
@@ -51,6 +54,7 @@ export default function ShoppingPage() {
     setBusy(true)
     await run(async () => {
       await addShoppingItem(item.trim(), amount.trim())
+      void notify('Shopping list updated', `${item.trim()}${amount.trim() ? ` (${amount.trim()})` : ''} added`, user?.id)
       setItem('')
       setAmount('')
     })
