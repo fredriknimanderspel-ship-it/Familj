@@ -8,6 +8,7 @@ import EventsPage from './pages/Events'
 import Birthdays from './pages/Birthdays'
 import Gifts from './pages/Gifts'
 import ShoppingPage from './pages/Shopping'
+import RecipesPage from './pages/Recipes'
 import TodosPage from './pages/Todos'
 import SecretPage from './pages/Secret'
 import SecretGate from './components/SecretGate'
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="/birthdays" element={<Birthdays />} />
             <Route path="/gifts" element={<Gifts />} />
             <Route path="/shopping" element={<ShoppingPage />} />
+            <Route path="/recipes" element={<RecipesPage />} />
             <Route path="/todos" element={<TodosPage />} />
             <Route
               path="/secret"

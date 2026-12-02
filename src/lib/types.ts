@@ -63,6 +63,19 @@ export interface GiftBudget {
   amount: number
 }
 
+export type RecipeType = 'weekday' | 'cooking' | 'festive'
+
+export interface Recipe {
+  id: string
+  user_id: string | null
+  name: string
+  description: string
+  type: RecipeType
+  season: string
+  link: string
+  created_at: string
+}
+
 export interface Todo {
   id: string
   user_id: string | null

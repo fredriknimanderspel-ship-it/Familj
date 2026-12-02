@@ -1,6 +1,6 @@
 import { nhost } from './nhost'
 import { errText } from './util'
-import type { EventCategory, GiftStatus, SecretItem } from './types'
+import type { EventCategory, GiftStatus, RecipeType, SecretItem } from './types'
 import type { Holiday } from './swedishHolidays'
 
 export interface EventInput {
@@ -254,6 +254,43 @@ export const clearBoughtShoppingItems = (ids: string[]) =>
     }`,
     { ids },
   )
+
+// ── Recipes (shared) ─────────────────────────────────────────────
+
+export interface RecipeInput {
+  name: string
+  description: string
+  type: RecipeType
+  season: string
+  link: string
+}
+
+export const addRecipe = (d: RecipeInput) =>
+  mutate(
+    `mutation InsertRecipe($object: recipes_insert_input!) {
+      insert_recipes_one(object: $object) { id }
+    }`,
+    {
+      object: {
+        name: d.name,
+        description: d.description,
+        type: d.type,
+        season: d.season,
+        link: d.link,
+      },
+    },
+  )
+
+export const updateRecipe = (id: string, d: RecipeInput) =>
+  mutate(
+    `mutation UpdateRecipe($id: uuid!, $set: recipes_set_input!) {
+      update_recipes_by_pk(pk_columns: { id: $id }, _set: $set) { id }
+    }`,
+    { id, set: d },
+  )
+
+export const deleteRecipe = (id: string) =>
+  mutate(`mutation DeleteRecipe($id: uuid!) { delete_recipes_by_pk(id: $id) { id } }`, { id })
 
 // ── App to-do list (shared) ──────────────────────────────────────
 

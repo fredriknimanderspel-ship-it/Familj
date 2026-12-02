@@ -4,6 +4,7 @@ import {
   CalendarClock,
   CalendarDays,
   Cake,
+  ChefHat,
   Gift,
   Home,
   ListTodo,
@@ -22,6 +23,7 @@ const NAV = [
   { to: '/birthdays', label: 'Birthdays', icon: Cake },
   { to: '/gifts', label: 'Gifts', icon: Gift },
   { to: '/shopping', label: 'Shopping', icon: ShoppingCart },
+  { to: '/recipes', label: 'Recipes', icon: ChefHat },
   { to: '/todos', label: 'To-do', icon: ListTodo },
   { to: '/secret', label: 'Secret', icon: Lock },
 ]

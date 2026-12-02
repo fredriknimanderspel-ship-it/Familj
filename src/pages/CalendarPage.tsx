@@ -12,11 +12,12 @@ import {
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEvents, usePeople } from '../lib/hooks'
 import { EVENT_CATEGORIES, type FamilyEvent } from '../lib/types'
-import { WEEKDAYS, fmtDay, fmtTime, getMonthGrid, isInMonth, isToday, nextBirthday } from '../lib/dates'
+import { WEEKDAYS, fmtDay, fmtTime, getMonthGrid, isInMonth, isToday, nextBirthday, splitName } from '../lib/dates'
 import { addGiftReminder, deleteEvent, saveEvent, type EventInput } from '../lib/api'
 import { generateOccurrences, parseRecurrence } from '../lib/recurrence'
 import { colorForName } from '../lib/util'
 import { swedishHolidays } from '../lib/swedishHolidays'
+import { swedishNamedays, namedayMatches } from '../lib/swedishNamedays'
 import EventModal from '../components/EventModal'
 
 interface DisplayEvent {
@@ -156,6 +157,18 @@ export default function CalendarPage() {
   const spansDays = (e: DisplayEvent) => endDayOf(e) > startOfDay(parseISO(e.start))
 
   // Month view: every event covering the day (multi-day events appear on each date)
+  // Swedish namedays matching a first name of anyone in People
+  const namedays = useMemo(() => {
+    const all = [year - 1, year, year + 1].flatMap((y) => swedishNamedays(y))
+    return new Map(all.map((n) => [n.date, n.names]))
+  }, [year])
+  const namedaysForDay = (d: Date) => {
+    const names = namedays.get(format(d, 'yyyy-MM-dd')) ?? []
+    return people
+      .filter((p) => namedayMatches(splitName(p.name).first, names))
+      .map((p) => ({ person: p, names }))
+  }
+
   const eventsForDay = (d: Date) => displayEvents.filter((e) => coversDay(e, d))
   // Week view: all-day / multi-day events go in the top strip, single-day timed ones in the grid
   const allDayEventsForDay = (d: Date) =>
@@ -268,6 +281,7 @@ export default function CalendarPage() {
                 const dayEvents = eventsForDay(d)
                 const dayBirthdays = birthdaysForDay(d)
                 const dayHolidays = holidaysForDay(d)
+                const dayNamedays = namedaysForDay(d)
                 const isRedDay = dayHolidays.some((h) => h.redDay)
                 const inMonth = isInMonth(d, year, month)
                 return (
@@ -312,6 +326,15 @@ export default function CalendarPage() {
                           title={`${b.person.name}'s birthday`}
                         >
                           🎂 {b.person.name}
+                        </div>
+                      ))}
+                      {dayNamedays.map((n) => (
+                        <div
+                          key={n.person.id}
+                          className="truncate rounded-md bg-violet-500/20 px-1.5 py-0.5 text-xs font-medium text-violet-200 ring-1 ring-violet-500/40"
+                          title={`Namnsdag: ${n.names.join(', ')}`}
+                        >
+                          🎉 {splitName(n.person.name).first} - Nameday
                         </div>
                       ))}
                       {dayEvents.slice(0, 3).map((e) => (
@@ -397,6 +420,15 @@ export default function CalendarPage() {
                     title={`${b.person.name}'s birthday`}
                   >
                     🎂 {b.person.name}
+                  </div>
+                ))}
+                {namedaysForDay(d).map((n) => (
+                  <div
+                    key={n.person.id}
+                    className="truncate rounded bg-violet-500/20 px-1 py-0.5 text-[10px] font-medium text-violet-200 ring-1 ring-violet-500/40"
+                    title={`Namnsdag: ${n.names.join(', ')}`}
+                  >
+                    🎉 {splitName(n.person.name).first} - Nameday
                   </div>
                 ))}
                 {allDayEventsForDay(d).map((e) => (
@@ -499,6 +531,10 @@ export default function CalendarPage() {
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-gold/50" />
           🎂 födelsedag
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-violet-500/50 ring-1 ring-violet-500/50" />
+          🎉 namnsdag (person from People)
         </span>
       </div>
 

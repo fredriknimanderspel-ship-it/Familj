@@ -1,5 +1,5 @@
 import { useLiveQuery } from './useLiveQuery'
-import type { FamilyEvent, Gift, GiftBudget, Person, SecretItem, ShoppingItem, Todo } from './types'
+import type { FamilyEvent, Gift, GiftBudget, Person, Recipe, SecretItem, ShoppingItem, Todo } from './types'
 
 const EVENTS_SUB = `
 subscription EventsSub {
@@ -104,6 +104,26 @@ subscription TodosSub {
     created_at
   }
 }`
+
+const RECIPES_SUB = `
+subscription RecipesSub {
+  recipes(order_by: { name: asc }) {
+    id
+    user_id
+    name
+    description
+    type
+    season
+    link
+    created_at
+  }
+}`
+
+/** Shared recipe list, live-synced between both partners. */
+export function useRecipes() {
+  const { data, loading, error } = useLiveQuery<{ recipes: Recipe[] }>(RECIPES_SUB)
+  return { recipes: data?.recipes ?? [], loading, error }
+}
 
 /** Shared app to-do list, live-synced between both partners. */
 export function useTodos() {

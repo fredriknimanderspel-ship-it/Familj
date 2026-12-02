@@ -158,6 +158,30 @@
             _eq: x-hasura-user-id
 
 - table:
+    name: recipes
+    schema: public
+  insert_permissions:
+    - role: user
+      permission:
+        check: {}
+        set:
+          user_id: x-hasura-user-id
+  select_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  update_permissions:
+    - role: user
+      permission:
+        columns: '*'
+        filter: {}
+  delete_permissions:
+    - role: user
+      permission:
+        filter: {}
+
+- table:
     name: todos
     schema: public
   insert_permissions:

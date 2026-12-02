@@ -100,3 +100,15 @@ create table if not exists public.todos (
 -- 8) free-text "who is buying this gift"
 alter table public.gifts
   add column if not exists buyer text not null default '';
+
+-- 9) recipes (shared list; list shows name + type, all fields editable)
+create table if not exists public.recipes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid,
+  name text not null,
+  description text not null default '',
+  type text not null default 'weekday', -- weekday | cooking | festive
+  season text not null default '',
+  link text not null default '',
+  created_at timestamptz not null default now()
+);
