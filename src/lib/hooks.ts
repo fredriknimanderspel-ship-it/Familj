@@ -128,7 +128,38 @@ export function usePeople() {
   return { people: data?.people ?? [], loading }
 }
 
+// Legacy shape without `buyer` — used as a read fallback until migration
+// 20260108000000_gifts_buyer has been applied to the database.
+const GIFTS_SUB_LEGACY = `
+subscription GiftsSubLegacy($year: Int!) {
+  gifts(where: { year: { _eq: $year } }, order_by: { created_at: asc }) {
+    id
+    user_id
+    person_id
+    year
+    title
+    link
+    price
+    currency
+    status
+    notes
+    created_at
+  }
+  gift_budgets(where: { year: { _eq: $year } }) {
+    id
+    person_id
+    year
+    amount
+  }
+}`
+
 export function useGifts(year: number) {
-  const { data, loading } = useLiveQuery<{ gifts: Gift[]; gift_budgets: GiftBudget[] }>(GIFTS_SUB, { year })
-  return { gifts: data?.gifts ?? [], budgets: data?.gift_budgets ?? [], loading }
+  const primary = useLiveQuery<{ gifts: Gift[]; gift_budgets: GiftBudget[] }>(GIFTS_SUB, { year })
+  const legacy = useLiveQuery<{ gifts: Gift[]; gift_budgets: GiftBudget[] }>(GIFTS_SUB_LEGACY, { year })
+  // If the DB is missing the `buyer` column, the primary query fails validation —
+  // fall back to the legacy subscription so existing gifts stay visible.
+  const useLegacy = !!primary.error && /buyer/i.test(primary.error) && !legacy.error
+  const src = useLegacy ? legacy : primary
+  const gifts = (src.data?.gifts ?? []).map((g) => ({ buyer: '', ...g }))
+  return { gifts, budgets: src.data?.gift_budgets ?? [], loading: src.loading }
 }
