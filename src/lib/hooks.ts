@@ -160,6 +160,6 @@ export function useGifts(year: number) {
   // fall back to the legacy subscription so existing gifts stay visible.
   const useLegacy = !!primary.error && /buyer/i.test(primary.error) && !legacy.error
   const src = useLegacy ? legacy : primary
-  const gifts = (src.data?.gifts ?? []).map((g) => ({ buyer: '', ...g }))
+  const gifts = (src.data?.gifts ?? []).map((g) => ({ ...g, buyer: g.buyer ?? '' }))
   return { gifts, budgets: src.data?.gift_budgets ?? [], loading: src.loading }
 }
