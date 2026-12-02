@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChefHat, ExternalLink, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useRecipes } from '../lib/hooks'
 import {
@@ -28,6 +28,24 @@ export default function RecipesPage() {
   const { recipes, loading } = useRecipes()
   const [editing, setEditing] = useState<Recipe | 'new' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Which types are visible (persisted locally)
+  const [hiddenTypes, setHiddenTypes] = useState<RecipeType[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('recipes-hidden-types') ?? '[]') as RecipeType[]
+    } catch {
+      return []
+    }
+  })
+  const toggleType = (t: RecipeType) =>
+    setHiddenTypes((h) => {
+      const next = h.includes(t) ? h.filter((x) => x !== t) : [...h, t]
+      localStorage.setItem('recipes-hidden-types', JSON.stringify(next))
+      return next
+    })
+  const visible = useMemo(
+    () => recipes.filter((r) => !hiddenTypes.includes(r.type)),
+    [recipes, hiddenTypes],
+  )
 
   const run = async (fn: () => Promise<unknown>) => {
     setError(null)
@@ -64,7 +82,7 @@ export default function RecipesPage() {
           <p className="mt-1 text-sm text-cream/60">
             {recipes.length === 0
               ? 'No recipes yet — add your first one.'
-              : `${recipes.length} recipe${recipes.length === 1 ? '' : 's'} (shared)`}
+              : `${visible.length} of ${recipes.length} recipe${recipes.length === 1 ? '' : 's'} shown (shared)`}
           </p>
         </div>
         <button
@@ -83,9 +101,31 @@ export default function RecipesPage() {
 
       {loading && <p className="text-sm text-cream/50">Loading recipes…</p>}
 
+      {/* Type filter */}
+      {recipes.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium uppercase tracking-wide text-cream/50">Show types:</span>
+          {TYPES.map((t) => {
+            const on = !hiddenTypes.includes(t.value)
+            return (
+              <button
+                key={t.value}
+                onClick={() => toggleType(t.value)}
+                className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-colors ${
+                  on ? TYPE_STYLES[t.value] : 'bg-ink/60 text-cream/40 ring-gold/15 line-through'
+                }`}
+                title={on ? `Hide ${t.label}` : `Show ${t.label}`}
+              >
+                {t.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       {/* List: name + type (click to view/edit all info) */}
       <div className="flex flex-col gap-2">
-        {recipes.map((r) => (
+        {visible.map((r) => (
           <button
             key={r.id}
             onClick={() => setEditing(r)}
@@ -110,6 +150,11 @@ export default function RecipesPage() {
         {!loading && recipes.length === 0 && (
           <p className="rounded-xl border border-dashed border-gold/25 px-4 py-6 text-center text-sm text-cream/50">
             No recipes yet — click "Add recipe".
+          </p>
+        )}
+        {!loading && recipes.length > 0 && visible.length === 0 && (
+          <p className="rounded-xl border border-dashed border-gold/25 px-4 py-6 text-center text-sm text-cream/50">
+            All types are hidden — toggle a type above to show recipes again.
           </p>
         )}
       </div>
