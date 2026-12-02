@@ -1,7 +1,7 @@
 /** Fixed calendar colors for the responsible adults; others get a hash color. */
 const RESPONSIBLE_COLORS: Record<string, string> = {
-  fredrik: '#f97316', // orange
-  cecilia: '#84cc16', // warm green
+  fredrik: '#8b5cf6', // grape violet
+  cecilia: '#6aa84f', // darker pastel green
 }
 
 /** Deterministic color for a responsible person's name (calendar color-coding). */
