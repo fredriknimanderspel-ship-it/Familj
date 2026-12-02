@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   CalendarClock,
@@ -10,6 +11,7 @@ import {
   ShoppingCart,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { onQueryError } from '../lib/useLiveQuery'
 import crest from '../assets/crest.png'
 
 const NAV = [
@@ -25,6 +27,14 @@ const NAV = [
 export default function Layout() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
+  // Latest GraphQL query error from any live query — shown as a banner
+  // instead of silently rendering empty lists.
+  const [queryErr, setQueryErr] = useState<string | null>(null)
+  const [errDismissed, setErrDismissed] = useState(false)
+  useEffect(() => onQueryError((m) => {
+    if (m) setErrDismissed(false)
+    setQueryErr(m)
+  }), [])
 
   const handleSignOut = async () => {
     await signOut()
@@ -116,6 +126,22 @@ export default function Layout() {
           <span className="truncate">Out</span>
         </button>
       </nav>
+
+      {/* Global GraphQL error banner */}
+      {queryErr && !errDismissed && (
+        <div className="fixed bottom-20 right-3 z-50 max-w-md rounded-xl border border-red-400/50 bg-red-950/95 p-3 text-sm text-red-200 shadow-xl md:bottom-4 md:right-4">
+          <div className="flex items-start gap-2">
+            <span className="min-w-0 flex-1">⚠ {queryErr}</span>
+            <button
+              onClick={() => setErrDismissed(true)}
+              className="shrink-0 rounded px-1 text-red-200/70 hover:bg-red-400/20"
+              title="Dismiss"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
