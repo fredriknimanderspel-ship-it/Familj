@@ -1,7 +1,7 @@
-/** Fixed calendar colors for the responsible adults; others get a hash color. */
+/** Fixed calendar colors for the responsible adults, sampled from the crest logo. */
 const RESPONSIBLE_COLORS: Record<string, string> = {
-  fredrik: '#8b5cf6', // grape violet
-  cecilia: '#6aa84f', // darker pastel green
+  fredrik: '#b060c0', // lion violet from the logo
+  cecilia: '#6fae2e', // leaf green from the logo
 }
 
 /** Deterministic color for a responsible person's name (calendar color-coding). */
