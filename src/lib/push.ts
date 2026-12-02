@@ -50,7 +50,24 @@ export async function unsubscribePush(endpoint: string): Promise<void> {
   }
 }
 
-/** Ask the backend `send-push` function to notify all subscriptions (optionally skipping one user). */
+// Push sender endpoint: the Nhost `send-push` function by default; can be
+// overridden with VITE_PUSH_FUNCTION_URL (e.g. a Cloudflare Worker fallback).
+const PUSH_FUNCTION_URL =
+  (import.meta.env.VITE_PUSH_FUNCTION_URL as string | undefined) ??
+  'https://dbugtcbbuhghnrntctct.functions.eu-north-1.nhost.run/send-push'
+
+/** Ask the backend push function to notify all subscriptions (optionally skipping one user). */
 export function notify(title: string, body: string, excludeUserId?: string): Promise<unknown> {
-  return nhost.functions.call('send-push', { title, body, url: '/', excludeUserId }).catch(() => null)
+  return fetch(PUSH_FUNCTION_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(nhost.auth.getAccessToken()
+        ? { Authorization: `Bearer ${nhost.auth.getAccessToken()}` }
+        : {}),
+    },
+    body: JSON.stringify({ title, body, url: '/', excludeUserId }),
+  })
+    .then(() => null)
+    .catch(() => null)
 }
