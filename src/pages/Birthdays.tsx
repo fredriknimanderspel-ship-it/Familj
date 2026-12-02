@@ -67,7 +67,7 @@ export default function Birthdays() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search
               size={16}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-cream/40"
@@ -76,7 +76,7 @@ export default function Birthdays() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name, sign, animal…"
-              className="w-64 rounded-lg border border-gold/40 bg-ink/60 py-2 pl-9 pr-3 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-gold focus:ring-2 focus:ring-gold/30"
+              className="w-full rounded-lg border border-gold/40 bg-ink/60 py-2 pl-9 pr-3 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-gold focus:ring-2 focus:ring-gold/30 sm:w-64"
             />
           </div>
           <button
@@ -94,7 +94,7 @@ export default function Birthdays() {
       {loading && <p className="text-sm text-cream/50">Loading…</p>}
 
       {/* Searchable list */}
-      <div className="overflow-hidden rounded-2xl border border-gold/25 bg-panel shadow-sm">
+      <div className="overflow-x-auto rounded-2xl border border-gold/25 bg-panel shadow-sm">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-gold/25 bg-ink/60 text-xs uppercase tracking-wide text-gold/80">

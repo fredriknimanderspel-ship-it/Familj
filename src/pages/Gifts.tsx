@@ -341,7 +341,7 @@ function GiftForm({
         placeholder="Gift idea"
         className="rounded-lg border border-gold/40 px-3 py-1.5 text-sm outline-none focus:border-gold"
       />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <input
           value={link}
           onChange={(e) => setLink(e.target.value)}

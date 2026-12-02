@@ -91,20 +91,20 @@ export default function ShoppingPage() {
       {/* Add form: Item + How much */}
       <form
         onSubmit={submit}
-        className="mb-6 flex gap-2 rounded-2xl border border-gold/25 bg-panel p-4 shadow-sm"
+        className="mb-6 flex flex-wrap gap-2 rounded-2xl border border-gold/25 bg-panel p-4 shadow-sm"
       >
         <input
           autoFocus
           value={item}
           onChange={(e) => setItem(e.target.value)}
           placeholder="Item (e.g. Milk)"
-          className="min-w-0 flex-1 rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none focus:border-gold"
+          className="min-w-36 flex-1 rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none focus:border-gold"
         />
         <input
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           placeholder="How much (2 L)"
-          className="w-32 rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none focus:border-gold"
+          className="w-24 rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none focus:border-gold sm:w-32"
         />
         <button
           type="submit"

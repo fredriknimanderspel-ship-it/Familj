@@ -160,7 +160,7 @@ export default function CalendarPage() {
           {WEEKDAYS.map((d) => (
             <div
               key={d}
-              className="px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide text-gold/80"
+              className="px-1 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-gold/80 sm:px-3 sm:text-xs"
             >
               {d}
             </div>
@@ -176,12 +176,12 @@ export default function CalendarPage() {
                 <div
                   key={d.toISOString()}
                   onClick={() => setModalDate(d)}
-                  className={`min-h-28 cursor-pointer border-r border-gold/10 p-2 last:border-r-0 hover:bg-gold/10 ${
+                  className={`min-h-16 cursor-pointer border-r border-gold/10 p-1 last:border-r-0 hover:bg-gold/10 sm:min-h-28 sm:p-2 ${
                     inMonth ? 'bg-panel' : 'bg-ink/60'
                   }`}
                 >
                   <div
-                    className={`mb-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-sm ${
+                    className={`mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-xs sm:h-7 sm:w-7 sm:text-sm ${
                       isToday(d) ? 'btn-primary font-bold' : inMonth ? 'font-medium text-cream' : 'text-cream/40'
                     }`}
                   >
@@ -205,7 +205,7 @@ export default function CalendarPage() {
                           const original = events.find((x) => x.id === e.id)
                           if (original) setEditing(original)
                         }}
-                        className="truncate rounded-md px-1.5 py-0.5 text-left text-xs font-medium text-white"
+                        className="truncate rounded-md px-1 py-0.5 text-left text-[10px] font-medium text-white sm:px-1.5 sm:text-xs"
                         style={{ backgroundColor: e.color }}
                         title={tooltip(e)}
                       >

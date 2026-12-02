@@ -32,9 +32,9 @@ export default function Layout() {
   }
 
   return (
-    <div className="flex min-h-full">
-      {/* Sidebar */}
-      <aside className="flex w-56 shrink-0 flex-col border-r border-gold/25 bg-panel p-4">
+    <div className="flex min-h-full flex-col md:flex-row">
+      {/* Sidebar (desktop) */}
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-gold/25 bg-panel p-4 md:flex">
         <div className="mb-8 flex items-center gap-3 px-2">
           <img
             src={crest}
@@ -76,10 +76,46 @@ export default function Layout() {
         </div>
       </aside>
 
+      {/* Mobile top bar */}
+      <header className="flex items-center gap-2 border-b border-gold/25 bg-panel px-4 py-2.5 md:hidden">
+        <img
+          src={crest}
+          alt="Nimander crest"
+          className="h-8 w-auto rounded ring-1 ring-gold/60"
+        />
+        <span className="font-display text-lg tracking-widest text-gold-strong">NIMANDER</span>
+      </header>
+
       {/* Main */}
-      <main className="min-w-0 flex-1 p-6 lg:p-8">
+      <main className="min-w-0 flex-1 p-4 pb-24 sm:p-6 md:p-8 md:pb-8">
         <Outlet />
       </main>
+
+      {/* Bottom tab bar (mobile) */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-gold/25 bg-panel/95 backdrop-blur md:hidden">
+        {NAV.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            className={({ isActive }) =>
+              `flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[10px] font-medium ${
+                isActive ? 'text-gold-strong' : 'text-cream/60'
+              }`
+            }
+          >
+            <Icon size={19} className="shrink-0" />
+            <span className="truncate">{label}</span>
+          </NavLink>
+        ))}
+        <button
+          onClick={handleSignOut}
+          className="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[10px] font-medium text-cream/60"
+        >
+          <LogOut size={19} className="shrink-0" />
+          <span className="truncate">Out</span>
+        </button>
+      </nav>
     </div>
   )
 }
