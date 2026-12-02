@@ -25,6 +25,7 @@ export interface Person {
   birth_date: string // YYYY-MM-DD
   relation: string
   notes: string
+  responsible: boolean // selectable as event "responsible"; pinned to top of Birthdays list
   created_at: string
 }
 

@@ -38,10 +38,12 @@ export default function Birthdays() {
     })
   }, [people, query])
 
-  // Sort by next upcoming birthday
+  // Responsible people pinned to top, then by next upcoming birthday
   const sorted = useMemo(() => {
     return [...filtered].sort(
-      (a, b) => daysUntil(nextBirthday(a.birth_date)) - daysUntil(nextBirthday(b.birth_date)),
+      (a, b) =>
+        Number(b.responsible) - Number(a.responsible) ||
+        daysUntil(nextBirthday(a.birth_date)) - daysUntil(nextBirthday(b.birth_date)),
     )
   }, [filtered])
 
@@ -125,6 +127,14 @@ export default function Birthdays() {
                       <div>
                         <div className="font-medium text-cream">
                           {first} {sur && <span className="text-gold-strong">{sur}</span>}
+                          {p.responsible && (
+                            <span
+                              className="ml-1.5 rounded-full bg-gold/15 px-1.5 py-0.5 align-middle text-[10px] font-semibold text-gold-strong ring-1 ring-gold/40"
+                              title="Selectable as responsible — pinned to top"
+                            >
+                              🎯
+                            </span>
+                          )}
                         </div>
                         {p.relation && (
                           <div className="text-xs text-cream/50">{p.relation}</div>
@@ -220,6 +230,7 @@ function PersonModal({
   const [birthDate, setBirthDate] = useState(person?.birth_date ?? '')
   const [relation, setRelation] = useState(person?.relation ?? '')
   const [notes, setNotes] = useState(person?.notes ?? '')
+  const [responsible, setResponsible] = useState(person?.responsible ?? false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
@@ -236,7 +247,13 @@ function PersonModal({
     }
     setBusy(true)
     try {
-      await onSave({ name: name.trim(), birth_date: birthDate, relation: relation.trim(), notes: notes.trim() })
+      await onSave({
+        name: name.trim(),
+        birth_date: birthDate,
+        relation: relation.trim(),
+        notes: notes.trim(),
+        responsible,
+      })
       setBusy(false)
     } catch (e2) {
       setBusy(false)
@@ -289,6 +306,16 @@ function PersonModal({
             rows={2}
             className="rounded-lg border border-gold/40 bg-ink/60 px-3 py-2 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-gold focus:ring-2 focus:ring-gold/30"
           />
+          <label className="flex items-center gap-2 text-sm text-cream/80">
+            <input
+              type="checkbox"
+              checked={responsible}
+              onChange={(e) => setResponsible(e.target.checked)}
+              className="h-4 w-4 rounded border-gold/40 bg-ink accent-gold"
+            />
+            Selectable as <span className="font-semibold text-gold-strong">responsible</span>
+            <span className="text-xs text-cream/50">(pinned to top of this list)</span>
+          </label>
           {err && <p className="text-sm text-red-400">{err}</p>}
           <button
             type="submit"

@@ -284,7 +284,10 @@ export default function EventModal({
               className={inputCls}
             >
               <option value="">— none —</option>
-              {people.map((p) => (
+              {(people.some((p) => p.responsible)
+                ? people.filter((p) => p.responsible)
+                : people
+              ).map((p) => (
                 <option key={p.id} value={p.name}>
                   {p.name}
                 </option>

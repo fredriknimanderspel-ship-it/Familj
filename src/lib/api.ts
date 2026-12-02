@@ -22,6 +22,7 @@ export interface PersonInput {
   birth_date: string
   relation: string
   notes: string
+  responsible: boolean
 }
 
 export interface GiftInput {
@@ -191,7 +192,7 @@ export const addGift = (personId: string | null, year: number, d: GiftInput) =>
         price: d.price,
         notes: d.notes,
         status: 'idea',
-        currency: 'NOK',
+        currency: 'SEK',
       },
     },
   )
@@ -259,7 +260,7 @@ export const addSecretItem = (personId: string | null, d: SecretInput) =>
         price: d.price,
         notes: d.notes,
         status: 'idea',
-        currency: 'NOK',
+        currency: 'SEK',
       },
     },
   )

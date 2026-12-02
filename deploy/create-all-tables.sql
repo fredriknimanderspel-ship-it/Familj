@@ -33,7 +33,7 @@ create table if not exists public.gifts (
   title text not null,
   link text not null default '',
   price numeric(10, 2) not null default 0,
-  currency text not null default 'NOK',
+  currency text not null default 'SEK',
   status text not null default 'idea', -- idea | ordered | bought | wrapped
   notes text not null default '',
   created_at timestamptz not null default now()
@@ -74,7 +74,7 @@ create table if not exists public.secret_items (
   title text not null,
   link text not null default '',
   price numeric not null default 0,
-  currency text not null default 'NOK',
+  currency text not null default 'SEK',
   status text not null default 'idea',
   notes text not null default '',
   created_at timestamptz not null default now()
@@ -83,3 +83,7 @@ create table if not exists public.secret_items (
 -- 5) pin items that always stay on the shopping list
 alter table public.shopping_items
   add column if not exists pinned boolean not null default false;
+
+-- 6) people flagged as selectable "responsible" (pinned to top of Birthdays list)
+alter table public.people
+  add column if not exists responsible boolean not null default false;

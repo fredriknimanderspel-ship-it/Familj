@@ -32,6 +32,20 @@ export default function Gifts() {
   const { people } = usePeople()
   const { gifts, budgets, loading } = useGifts(year)
   const [addingFor, setAddingFor] = useState<string | 'other' | null>(null)
+  // Which people get a gift card on this page (persisted locally)
+  const [hidden, setHidden] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('gifts-hidden-people') ?? '[]') as string[]
+    } catch {
+      return []
+    }
+  })
+  const togglePerson = (id: string) =>
+    setHidden((h) => {
+      const next = h.includes(id) ? h.filter((x) => x !== id) : [...h, id]
+      localStorage.setItem('gifts-hidden-people', JSON.stringify(next))
+      return next
+    })
 
   const days = daysUntilChristmas()
 
@@ -69,6 +83,11 @@ export default function Gifts() {
   const peopleSorted = useMemo(
     () => [...people].sort((a, b) => a.name.localeCompare(b.name)),
     [people],
+  )
+
+  const visiblePeople = useMemo(
+    () => peopleSorted.filter((p) => !hidden.includes(p.id)),
+    [peopleSorted, hidden],
   )
 
   return (
@@ -111,16 +130,43 @@ export default function Gifts() {
 
       {/* Summary */}
       <div className="mb-8 grid gap-4 sm:grid-cols-3">
-        <SummaryCard label="Total budget" value={`${totalBudget.toFixed(0)} NOK`} />
-        <SummaryCard label="Planned spending" value={`${totalSpent.toFixed(0)} NOK`} />
+        <SummaryCard label="Total budget" value={`${totalBudget.toFixed(0)} SEK`} />
+        <SummaryCard label="Planned spending" value={`${totalSpent.toFixed(0)} SEK`} />
         <SummaryCard label="Gifts wrapped" value={`${wrappedCount} / ${gifts.length}`} />
       </div>
 
       {loading && <p className="text-sm text-cream/50">Loading gifts…</p>}
 
+      {/* Person selection: which people get a gift card */}
+      {peopleSorted.length > 0 && (
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium uppercase tracking-wide text-cream/50">
+            Show gifts for:
+          </span>
+          {peopleSorted.map((p) => {
+            const on = !hidden.includes(p.id)
+            return (
+              <button
+                key={p.id}
+                onClick={() => togglePerson(p.id)}
+                className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-colors ${
+                  on
+                    ? 'bg-gold/15 text-gold-strong ring-gold/40'
+                    : 'bg-ink/60 text-cream/40 ring-gold/15 line-through'
+                }`}
+                title={on ? 'Hide this person' : 'Show this person'}
+              >
+                {p.name}
+              </button>
+            )
+          })}
+          <span className="text-xs text-cream/40">(“Other / unassigned” is always shown)</span>
+        </div>
+      )}
+
       {/* Per-person cards */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {peopleSorted.map((p) => {
+        {visiblePeople.map((p) => {
           const list = giftsFor(p.id)
           const spent = spentFor(p.id)
           const budget = budgetFor(p.id)
@@ -148,7 +194,7 @@ export default function Gifts() {
                     }}
                     className="w-20 rounded-lg border border-gold/40 px-2 py-1 text-right text-sm outline-none focus:border-gold"
                   />
-                  <span>NOK</span>
+                  <span>SEK</span>
                 </label>
               </div>
 
@@ -161,7 +207,7 @@ export default function Gifts() {
                     />
                   </div>
                   <p className="mt-1 text-xs text-cream/60">
-                    {spent.toFixed(0)} of {budget.toFixed(0)} NOK planned
+                    {spent.toFixed(0)} of {budget.toFixed(0)} SEK planned
                   </p>
                 </div>
               )}
@@ -353,7 +399,7 @@ function GiftForm({
           min={0}
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          placeholder="Price (NOK)"
+          placeholder="Price (SEK)"
           className="rounded-lg border border-gold/40 px-3 py-1.5 text-sm outline-none focus:border-gold"
         />
       </div>

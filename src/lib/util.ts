@@ -1,6 +1,14 @@
+/** Fixed calendar colors for the responsible adults; others get a hash color. */
+const RESPONSIBLE_COLORS: Record<string, string> = {
+  fredrik: '#f97316', // orange
+  cecilia: '#84cc16', // warm green
+}
+
 /** Deterministic color for a responsible person's name (calendar color-coding). */
 export function colorForName(name: string | null | undefined): string | null {
   if (!name) return null
+  const first = name.trim().toLowerCase().split(/\s+/)[0]
+  if (RESPONSIBLE_COLORS[first]) return RESPONSIBLE_COLORS[first]
   let h = 0
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0
   return `hsl(${h % 360}, 65%, 55%)`

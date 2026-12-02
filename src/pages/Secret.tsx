@@ -252,7 +252,7 @@ function SecretForm({
           min={0}
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          placeholder="Price (NOK)"
+          placeholder="Price (SEK)"
           className={inputCls}
         />
       </div>

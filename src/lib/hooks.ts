@@ -31,6 +31,7 @@ subscription PeopleSub {
     birth_date
     relation
     notes
+    responsible
     created_at
   }
 }`

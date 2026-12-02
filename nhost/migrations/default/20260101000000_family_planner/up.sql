@@ -32,7 +32,7 @@ create table if not exists public.gifts (
   title text not null,
   link text not null default '',
   price numeric(10, 2) not null default 0,
-  currency text not null default 'NOK',
+  currency text not null default 'SEK',
   status text not null default 'idea', -- idea | ordered | bought | wrapped
   notes text not null default '',
   created_at timestamptz not null default now()
