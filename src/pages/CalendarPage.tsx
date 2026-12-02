@@ -7,6 +7,7 @@ import { WEEKDAYS, fmtDay, getMonthGrid, isInMonth, isToday, nextBirthday } from
 import { addGiftReminder, deleteEvent, saveEvent, type EventInput } from '../lib/api'
 import { generateOccurrences, parseRecurrence } from '../lib/recurrence'
 import { colorForName } from '../lib/util'
+import { swedishHolidays } from '../lib/swedishHolidays'
 import EventModal from '../components/EventModal'
 
 interface DisplayEvent {
@@ -101,8 +102,22 @@ export default function CalendarPage() {
     })
   }, [people, year, month])
 
+  // Swedish national holidays for the visible month (grid can spill into
+  // adjacent months/years, so compute a little extra)
+  const holidays = useMemo(() => {
+    const all = [year - 1, year, year + 1].flatMap((y) => swedishHolidays(y))
+    const byDate = new Map<string, (typeof all)[number][]>()
+    for (const h of all) {
+      const list = byDate.get(h.date) ?? []
+      list.push(h)
+      byDate.set(h.date, list)
+    }
+    return byDate
+  }, [year])
+
   const eventsForDay = (d: Date) => displayEvents.filter((e) => isSameDay(parseISO(e.start), d))
   const birthdaysForDay = (d: Date) => birthdayEvents.filter((b) => isSameDay(b.date, d))
+  const holidaysForDay = (d: Date) => holidays.get(format(d, 'yyyy-MM-dd')) ?? []
 
   const handleSave = async (data: EventInput) => {
     await saveEvent(editing?.id ?? null, data)
@@ -171,6 +186,8 @@ export default function CalendarPage() {
             {week.map((d) => {
               const dayEvents = eventsForDay(d)
               const dayBirthdays = birthdaysForDay(d)
+              const dayHolidays = holidaysForDay(d)
+              const isRedDay = dayHolidays.some((h) => h.redDay)
               const inMonth = isInMonth(d, year, month)
               return (
                 <div
@@ -182,12 +199,31 @@ export default function CalendarPage() {
                 >
                   <div
                     className={`mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-xs sm:h-7 sm:w-7 sm:text-sm ${
-                      isToday(d) ? 'btn-primary font-bold' : inMonth ? 'font-medium text-cream' : 'text-cream/40'
+                      isToday(d)
+                        ? 'btn-primary font-bold'
+                        : isRedDay
+                          ? 'font-bold text-red-400 ring-1 ring-red-400/50'
+                          : inMonth
+                            ? 'font-medium text-cream'
+                            : 'text-cream/40'
                     }`}
                   >
                     {fmtDay(d)}
                   </div>
                   <div className="flex flex-col gap-1">
+                    {dayHolidays.map((h) => (
+                      <div
+                        key={h.date + h.name}
+                        title={`${h.name}${h.redDay ? ' — röd dag (ledig)' : ''}`}
+                        className={`truncate rounded-md px-1 py-0.5 text-[10px] font-medium sm:px-1.5 sm:text-xs ${
+                          h.redDay
+                            ? 'bg-red-500/20 text-red-300 ring-1 ring-red-500/40'
+                            : 'bg-sky-500/15 text-sky-200 ring-1 ring-sky-500/30'
+                        }`}
+                      >
+                        🇸🇪 {h.name}
+                      </div>
+                    ))}
                     {dayBirthdays.map((b) => (
                       <div
                         key={b.person.id}
@@ -221,6 +257,22 @@ export default function CalendarPage() {
             })}
           </div>
         ))}
+      </div>
+
+      {/* Legend */}
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-cream/60">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-red-500/60 ring-1 ring-red-500/60" />
+          🇸🇪 röd dag (Swedish holiday, day off)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-sky-500/50 ring-1 ring-sky-500/50" />
+          🇸🇪 helgdag/firande
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-gold/50" />
+          🎂 födelsedag
+        </span>
       </div>
 
       {loading && <p className="mt-4 text-sm text-cream/50">Loading events…</p>}
