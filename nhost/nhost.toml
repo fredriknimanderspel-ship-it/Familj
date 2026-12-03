@@ -1,12 +1,14 @@
-# Nhost project configuration.
+# Nhost project configuration — applied on every deploy from this repo.
 #
-# Apply this project's migrations + metadata to your Nhost project with:
-#   npx nhost login
-#   npx nhost link        # or: npx nhost init --remote <subdomain> <region>
-#   npx nhost up          # run from this folder
-#
-# Alternatively, do the same in the Nhost Console UI:
-#   1. SQL Editor: run nhost/migrations/default/20260101000000_family_planner/up.sql
-#   2. Hasura Console -> Data: track the 4 tables, then for each table set
-#      permissions for role "user" (select/insert/update/delete, filter {}),
-#      with insert "set" user_id = x-hasura-user-id.
+# JWT: production signs with RS256 keys stored as project secrets
+# (NHOST_JWT_PUBLIC_KEY / NHOST_JWT_KID, private key used by Auth).
+# Reference them here so the generated config resolves to the SAME keys
+# instead of an empty HS256 key (which made "replacing config" fail).
+[[hasura.jwtSecrets]]
+type = "RS256"
+key = "${NHOST_JWT_PUBLIC_KEY}"
+kid = "${NHOST_JWT_KID}"
+
+# Match production: sign-up disabled, users are created manually in the console.
+[auth.signUp]
+enabled = false
