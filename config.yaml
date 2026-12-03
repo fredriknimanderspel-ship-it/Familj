@@ -1,0 +1,5 @@
+# Marker for the Nhost cloud deploy validator (migrations/metadata stage),
+# which looks for config.yaml at the Git base directory (repo root).
+# The actual project configuration lives in nhost/nhost.toml (used by the
+# Project Config stage, which already passes).
+version: 3
