@@ -54,7 +54,7 @@ export async function unsubscribePush(endpoint: string): Promise<void> {
 // overridden with VITE_PUSH_FUNCTION_URL (e.g. a Cloudflare Worker fallback).
 const PUSH_FUNCTION_URL =
   (import.meta.env.VITE_PUSH_FUNCTION_URL as string | undefined) ??
-  'https://dbugtcbbuhghnrntctct.functions.eu-north-1.nhost.run/send-push'
+  'https://dbugtcbbuhghnrntctct.functions.eu-north-1.nhost.run/v1/send-push'
 
 /** Ask the backend push function to notify all subscriptions (optionally skipping one user). */
 export function notify(title: string, body: string, excludeUserId?: string): Promise<unknown> {
