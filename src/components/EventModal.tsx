@@ -49,6 +49,8 @@ export default function EventModal({
   const [ends, setEnds] = useState<'never' | 'count' | 'until'>('never')
   const [count, setCount] = useState(10)
   const [until, setUntil] = useState('')
+  const [reminderEnabled, setReminderEnabled] = useState(true)
+  const [reminderDays, setReminderDays] = useState(0)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
@@ -83,6 +85,8 @@ export default function EventModal({
         setCount(rule.count ?? 10)
         setUntil(rule.until ?? '')
       }
+      setReminderEnabled(src.reminder_enabled ?? true)
+      setReminderDays(src.reminder_days_before ?? 0)
     } else if (initialDate) {
       const d = new Date(initialDate)
       d.setHours(18, 0, 0, 0)
@@ -129,6 +133,8 @@ export default function EventModal({
         recurrence: rule && !overrideOf ? serializeRecurrence(rule) : null,
         parent_id: overrideOf?.parent.id ?? (event?.parent_id ?? null),
         occurrence_date: overrideOf?.occurrenceDate ?? null,
+        reminder_enabled: reminderEnabled,
+        reminder_days_before: reminderDays,
       })
       setBusy(false)
       onClose()
@@ -249,6 +255,37 @@ export default function EventModal({
             />
             🎁 Gift expected — add a reminder the Sunday before
           </label>
+
+          {/* Push reminder */}
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 text-sm text-cream/80">
+              🔔 Push reminder
+              <select
+                value={reminderEnabled ? 'yes' : 'no'}
+                onChange={(e) => setReminderEnabled(e.target.value === 'yes')}
+                className={`${inputCls} w-auto`}
+              >
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </label>
+            {reminderEnabled && (
+              <label className="flex items-center gap-2 text-sm text-cream/80">
+                <select
+                  value={reminderDays}
+                  onChange={(e) => setReminderDays(Number(e.target.value))}
+                  className={`${inputCls} w-auto`}
+                >
+                  <option value={0}>Same day</option>
+                  {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                    <option key={d} value={d}>
+                      {d} day{d > 1 ? 's' : ''} before
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
 
           {/* Family members (multi-select) */}
           <div>

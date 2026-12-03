@@ -39,6 +39,7 @@ Console: `https://dbugtcbbuhghnrntctct.hasura.eu-north-1.nhost.run/console`
    - `.../20260108000000_gifts_buyer/up.sql`
    - `.../20260109000000_recipes/up.sql`
    - `.../20260110000000_push_subscriptions/up.sql`
+   - `.../20260111000000_event_reminder/up.sql`
 2. **DATA** → `public` → **Track all** (6 tables).
 3. Each table → **Permissions** → role **`user` (lowercase! Hasura roles are
    case-sensitive; Nhost JWT role is `user`)** — all four toggles ON:

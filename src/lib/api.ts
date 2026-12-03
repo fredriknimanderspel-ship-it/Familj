@@ -16,6 +16,8 @@ export interface EventInput {
   recurrence: string | null
   parent_id: string | null
   occurrence_date: string | null
+  reminder_enabled: boolean
+  reminder_days_before: number
 }
 
 export interface PersonInput {

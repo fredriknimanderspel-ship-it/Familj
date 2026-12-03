@@ -122,3 +122,12 @@ create table if not exists public.recipes (
   link text not null default '',
   created_at timestamptz not null default now()
 );
+
+-- 11) push reminder settings on events (yes/no + same day or 1-7 days before)
+alter table public.events add column if not exists reminder_enabled boolean not null default true;
+alter table public.events add column if not exists reminder_days_before integer not null default 0;
+alter table public.events add column if not exists reminder_sent_dates text[] not null default '{}';
+-- existing events: yes + same day, except Handboll/Judo -> no
+update public.events
+set reminder_enabled = (lower(title) not like '%handboll%' and lower(title) not like '%judo%'),
+    reminder_days_before = 0;

@@ -18,6 +18,9 @@ subscription EventsSub {
     recurrence
     parent_id
     occurrence_date
+    reminder_enabled
+    reminder_days_before
+    reminder_sent_dates
     created_at
   }
 }`

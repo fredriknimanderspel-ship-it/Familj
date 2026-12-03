@@ -15,6 +15,9 @@ export interface FamilyEvent {
   recurrence: string | null // JSON RecurrenceRule; null = one-off
   parent_id: string | null // set on single-occurrence overrides
   occurrence_date: string | null
+  reminder_enabled: boolean // push reminder yes/no
+  reminder_days_before: number // 0 = same day, 1-7 = N days prior
+  reminder_sent_dates: string[] // occurrence dates already reminded
   created_at: string
 }
 
