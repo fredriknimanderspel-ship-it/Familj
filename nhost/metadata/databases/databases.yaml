@@ -5,3 +5,252 @@
     connection_info:
       database_url:
         from_env: HASURA_GRAPHQL_DATABASE_URL
+  tables:
+  - table:
+      name: events
+      schema: public
+    insert_permissions:
+      - role: user
+        permission:
+          check: {}
+          set:
+            user_id: x-hasura-user-id
+    select_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    update_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    delete_permissions:
+      - role: user
+        permission:
+          filter: {}
+  - table:
+      name: people
+      schema: public
+    array_relationships:
+      - name: gifts
+        using:
+          foreign_key_constraint_on:
+            column: person_id
+            table:
+              name: gifts
+              schema: public
+      - name: gift_budgets
+        using:
+          foreign_key_constraint_on:
+            column: person_id
+            table:
+              name: gift_budgets
+              schema: public
+    insert_permissions:
+      - role: user
+        permission:
+          check: {}
+          set:
+            user_id: x-hasura-user-id
+    select_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    update_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    delete_permissions:
+      - role: user
+        permission:
+          filter: {}
+  - table:
+      name: gifts
+      schema: public
+    object_relationships:
+      - name: person
+        using:
+          foreign_key_constraint_on: person_id
+    insert_permissions:
+      - role: user
+        permission:
+          check: {}
+          set:
+            user_id: x-hasura-user-id
+    select_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    update_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    delete_permissions:
+      - role: user
+        permission:
+          filter: {}
+  - table:
+      name: shopping_items
+      schema: public
+    insert_permissions:
+      - role: user
+        permission:
+          check: {}
+          set:
+            user_id: x-hasura-user-id
+    select_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    update_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    delete_permissions:
+      - role: user
+        permission:
+          filter: {}
+  - table:
+      name: secret_items
+      schema: public
+    object_relationships:
+      - name: person
+        using:
+          foreign_key_constraint_on: person_id
+    insert_permissions:
+      - role: user
+        permission:
+          check: {}
+          set:
+            user_id: x-hasura-user-id
+    select_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter:
+            user_id:
+              _eq: x-hasura-user-id
+    update_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter:
+            user_id:
+              _eq: x-hasura-user-id
+    delete_permissions:
+      - role: user
+        permission:
+          filter:
+            user_id:
+              _eq: x-hasura-user-id
+  - table:
+      name: push_subscriptions
+      schema: public
+    insert_permissions:
+      - role: user
+        permission:
+          check: {}
+          set:
+            user_id: x-hasura-user-id
+    select_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter:
+            user_id:
+              _eq: x-hasura-user-id
+    update_permissions:
+      - role: user
+        permission:
+          columns:
+            - p256dh
+            - auth
+          filter:
+            user_id:
+              _eq: x-hasura-user-id
+    delete_permissions:
+      - role: user
+        permission:
+          filter:
+            user_id:
+              _eq: x-hasura-user-id
+  - table:
+      name: recipes
+      schema: public
+    insert_permissions:
+      - role: user
+        permission:
+          check: {}
+          set:
+            user_id: x-hasura-user-id
+    select_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    update_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    delete_permissions:
+      - role: user
+        permission:
+          filter: {}
+  - table:
+      name: todos
+      schema: public
+    insert_permissions:
+      - role: user
+        permission:
+          check: {}
+          set:
+            user_id: x-hasura-user-id
+    select_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    update_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    delete_permissions:
+      - role: user
+        permission:
+          filter: {}
+  - table:
+      name: gift_budgets
+      schema: public
+    object_relationships:
+      - name: person
+        using:
+          foreign_key_constraint_on: person_id
+    insert_permissions:
+      - role: user
+        permission:
+          check: {}
+          set:
+            user_id: x-hasura-user-id
+    select_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    update_permissions:
+      - role: user
+        permission:
+          columns: '*'
+          filter: {}
+    delete_permissions:
+      - role: user
+        permission:
+          filter: {}
