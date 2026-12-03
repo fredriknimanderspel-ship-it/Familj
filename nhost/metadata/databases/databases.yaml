@@ -1,2 +1,7 @@
 - name: default
+  kind: postgres
   description: Primary Postgres database
+  configuration:
+    connection_info:
+      database_url:
+        from_env: HASURA_GRAPHQL_DATABASE_URL
