@@ -1,3 +1,4 @@
+tables:
 # Hasura table tracking + permissions for the FamilyPlanner tables.
 #
 # Semantics: any signed-in user (role "user", Nhost's default role) has full
