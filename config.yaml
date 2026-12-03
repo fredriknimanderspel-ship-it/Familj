@@ -1,5 +1,7 @@
-# Marker for the Nhost cloud deploy validator (migrations/metadata stage),
-# which looks for config.yaml at the Git base directory (repo root).
-# The actual project configuration lives in nhost/nhost.toml (used by the
-# Project Config stage, which already passes).
+# Read by the Nhost cloud deploy worker (migrations/metadata stage) at the
+# Git base directory (repo root). Paths are relative to this file.
+# The actual project config used by the Project Config stage is
+# nhost/nhost.toml — this file only points the worker at the right dirs.
 version: 3
+migrations_directory: nhost/migrations
+metadata_directory: nhost/metadata
