@@ -72,7 +72,7 @@ export default function Login() {
             </button>
           </form>
           <p className="mt-4 text-center text-sm text-cream/50">
-            No account? Ask Fredrik to add you in the Nhost dashboard.
+            No account? Ask Admin to add you in the Nhost dashboard.
           </p>
         </div>
       </div>
